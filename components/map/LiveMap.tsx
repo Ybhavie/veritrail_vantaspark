@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import route from "@/data/route-pernem-panaji.json";
-import { easeInOut, makeRoute, pointAt, travelled } from "@/lib/route";
+import { easeInOut, makeRoute, pointAt, project, travelled } from "@/lib/route";
+import { supabaseBrowser } from "@/lib/supabase/client";
 import { createCourier } from "./courier";
 
 export type TripInfo = { id: string; simulated: boolean; startedAt: string; from: string; to: string; code: string; temp: number | null };
 
-type Live = { left: number; progress: number; etaMin: number; lastSeen: number };
+type Live = { left: number; progress: number; etaMin: number; lastSeen: number | null };
+type Ping = { lat: number; lng: number; recorded_at: string };
 
 export type MapFacility = { id: string; code: string; name: string; kind: "centre" | "lab"; lat: number; lng: number };
 
@@ -32,7 +34,8 @@ const SPEED = route.distance_m / route.duration_s;
 // In the simulation a GPS ping arrives every 15 seconds of trip time.
 const PING_MS = 15_000;
 
-function ago(ms: number) {
+function ago(ms: number | null) {
+  if (ms == null) return "no location yet";
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 60) return `last seen ${s} second${s === 1 ? "" : "s"} ago`;
   const m = Math.round(s / 60);
@@ -70,7 +73,7 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     const done = L.polyline([ROUTE_POINTS[0]], { color: "#ff4fb8", weight: 4, opacity: 1, interactive: false }).addTo(map);
     const courier = createCourier(map, ROUTE_POINTS[0], reduce);
     const label = L.tooltip({ permanent: true, direction: "right", offset: [18, 0], className: `vt-courier-tip${tempOk ? "" : " vt-warm"}` });
-    const labelHtml = (seen: number) =>
+    const labelHtml = (seen: number | null) =>
       `<b>${trip?.code ?? "Courier"}</b><span class="vt-temp">${trip?.temp != null ? `${trip.temp.toFixed(1)} C` : "No reading"}</span><br><span class="vt-seen">${ago(seen)}</span>`;
     courier.marker.bindTooltip(label).setTooltipContent(labelHtml(0)).openTooltip();
     if (!tempOk) courier.element()?.classList.add("vt-warm");
@@ -92,6 +95,47 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     }
 
     const t = window.setTimeout(() => map.flyToBounds(bounds, { padding: [56, 56], duration: reduce ? 0 : 1.4, easeLinearity: 0.2 }), 150);
+    const simulated = !!trip?.simulated;
+    // Real mode: each GPS ping starts a glide from where the marker is now to the new
+    // point on the road, spread over the time since the previous ping. Never a jump.
+    let fromD = 0;
+    let toD = 0;
+    let segStart = performance.now();
+    let segDur = 1;
+    let latestAt: number | null = null;
+    let prevAt: number | null = null;
+    let curD = 0;
+    const onPing = (ping: Ping, glide: boolean) => {
+      const at = new Date(ping.recorded_at).getTime();
+      if (latestAt != null && at <= latestAt) return;
+      prevAt = latestAt;
+      latestAt = at;
+      const target = project(ROUTE, [ping.lat, ping.lng]).along;
+      fromD = glide ? curD : target;
+      toD = target;
+      segStart = performance.now();
+      segDur = prevAt == null ? 1 : Math.min(60_000, Math.max(2_000, at - prevAt));
+    };
+    let channel: ReturnType<ReturnType<typeof supabaseBrowser>["channel"]> | null = null;
+    if (!simulated && trip) {
+      const sb = supabaseBrowser();
+      sb.from("courier_locations")
+        .select("lat, lng, recorded_at")
+        .eq("trip_id", trip.id)
+        .order("recorded_at", { ascending: false })
+        .limit(2)
+        .then(({ data }: { data: Ping[] | null }) => {
+          const pings = (data ?? []).reverse();
+          pings.forEach((pg, i) => onPing(pg, i > 0));
+        });
+      channel = sb
+        .channel(`trip-${trip.id}`)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "courier_locations", filter: `trip_id=eq.${trip.id}` }, (msg: { new: Ping }) =>
+          onPing(msg.new, true)
+        )
+        .subscribe();
+    }
+
     // Simulation clock. It only moves while the tab is visible, so the courier never jumps.
     let clock = 0;
     let last = performance.now();
@@ -104,8 +148,15 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     const tick = (now: number) => {
       clock += Math.min(now - last, 100);
       last = now;
-      const t = (clock % RUN_MS) / RUN_MS;
-      const d = ROUTE.total * (reduce ? t : easeInOut(t));
+      let d: number;
+      if (simulated) {
+        const t = (clock % RUN_MS) / RUN_MS;
+        d = ROUTE.total * (reduce ? t : easeInOut(t));
+      } else {
+        const k = Math.min(1, (now - segStart) / segDur);
+        d = fromD + (toD - fromD) * (reduce ? k : easeInOut(k));
+      }
+      curD = d;
       const p = pointAt(ROUTE, d);
       courier.move(p.at, p.heading, now);
       if (now - lastPath > 120) {
@@ -119,8 +170,9 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
       if (now - lastUi > 250) {
         lastUi = now;
         const left = ROUTE.total - d;
-        label.setContent(labelHtml(now - lastPing));
-        setLive({ left, progress: d / ROUTE.total, etaMin: Math.max(0, Math.ceil(left / SPEED / 60)), lastSeen: now - lastPing });
+        const seen = simulated ? now - lastPing : latestAt == null ? null : Date.now() - latestAt;
+        label.setContent(labelHtml(seen));
+        setLive({ left, progress: d / ROUTE.total, etaMin: Math.max(0, Math.ceil(left / SPEED / 60)), lastSeen: seen });
       }
       if (followRef.current && !panning && now - lastFollow > 500) {
         lastFollow = now;
@@ -144,6 +196,7 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     return () => {
       window.clearTimeout(t);
       cancelAnimationFrame(frame);
+      if (channel) supabaseBrowser().removeChannel(channel);
       document.removeEventListener("visibilitychange", onVis);
       courier.remove();
       ro.disconnect();
@@ -159,10 +212,14 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     <div className="relative">
       <div className="vt-map relative h-[62vh] min-h-[420px] w-full overflow-hidden rounded-[24px] border border-white/10 bg-navy">
         <div ref={el} className="h-full w-full" aria-label="Live trip map from Pernem to Panaji" role="region" />
-        {trip?.simulated ? (
-          <span className="label-mono absolute left-3 top-3 z-[500] inline-flex items-center gap-2 rounded-full border border-pink/40 bg-base/80 px-3 py-1 text-pink backdrop-blur">
-            <span className="h-2 w-2 rounded-full bg-pink" />
-            Simulation
+        {trip ? (
+          <span
+            className={`label-mono absolute left-3 top-3 z-[500] inline-flex items-center gap-2 rounded-full border bg-base/80 px-3 py-1 backdrop-blur ${
+              trip.simulated ? "border-pink/40 text-pink" : "border-mint/40 text-mint"
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${trip.simulated ? "bg-pink" : "bg-mint"}`} />
+            {trip.simulated ? "Simulation" : "Live GPS"}
           </span>
         ) : null}
         <div className="absolute right-3 top-3 z-[500] flex flex-col gap-2">

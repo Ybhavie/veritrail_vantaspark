@@ -74,7 +74,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <button
               onClick={signOut}
               disabled={leaving}
-              className="bg-accent min-h-10 rounded-full px-4 text-sm font-semibold disabled:opacity-60"
+              className="bg-accent min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-60"
             >
               {leaving ? "Signing out" : "Sign out"}
             </button>

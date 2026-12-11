@@ -21,7 +21,7 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.value)}
-            className={`min-h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition ${
+            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition ${
               active ? "bg-accent text-white" : "text-soft hover:text-white"
             }`}
           >

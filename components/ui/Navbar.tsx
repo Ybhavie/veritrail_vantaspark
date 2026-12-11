@@ -41,7 +41,7 @@ export default function Navbar({
                 <Link
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition ${
+                  className={`flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition ${
                     active ? "bg-white/15 text-white" : "text-soft hover:text-white"
                   }`}
                 >

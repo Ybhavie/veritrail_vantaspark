@@ -7,13 +7,14 @@
   --color-magenta: #a9186d;
   --color-coral: #a62757;
   --color-plum: #9a1d67;
-  --color-pink: #ed249d;
+  --color-pink: #ff4fae;
   --color-iris: #9039e5;
   --color-rose: #ff4d6d;
+  --color-alarm: #d12a4f;
   --color-mint: #34e3a0;
   --color-amber: #ffc861;
   --color-soft: rgb(255 255 255 / 0.75);
-  --color-faint: rgb(255 255 255 / 0.6);
+  --color-faint: rgb(255 255 255 / 0.7);
   --font-display: var(--font-poppins), system-ui, sans-serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
@@ -40,8 +41,9 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #ff8cc8;
+  outline: 3px solid #ffe3f2;
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgb(255 79 174 / 0.55);
   border-radius: 10px;
 }
 
@@ -50,7 +52,7 @@ body {
   font-family: var(--font-mono);
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -62,7 +64,7 @@ body {
 }
 
 .bg-accent {
-  background: linear-gradient(90deg, #ed249d, #9039e5);
+  background: linear-gradient(90deg, #d4178a, #9039e5);
 }
 
 .glass {
@@ -258,7 +260,7 @@ body {
   background: rgb(21 15 41 / 0.75);
   color: rgb(255 255 255 / 0.8);
   border-radius: 10px 0 0 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .vt-map .leaflet-control-attribution a {
   color: #f9a8d4;
@@ -352,4 +354,22 @@ body {
   0% { transform: scale(1); }
   35% { transform: scale(1.35); }
   100% { transform: scale(1); }
+}
+
+/* Field screens (nurse and courier): larger text and touch targets for use on the move.
+   Plain rules here sit outside the utility layer, so they win over the size utilities. */
+.roomy .text-xs {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.roomy .text-sm {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.roomy button:not(.vt-map-btn),
+.roomy a.inline-flex,
+.roomy select,
+.roomy input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 48px;
+  font-size: 1rem;
 }

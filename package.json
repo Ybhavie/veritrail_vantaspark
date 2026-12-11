@@ -11,7 +11,8 @@
     "test:concurrency": "tsx scripts/concurrency.ts",
     "build:schema": "node scripts/build-schema.mjs",
     "build:route": "tsx scripts/build-route.ts",
-    "test:seed": "tsx scripts/check-seed.ts"
+    "test:seed": "tsx scripts/check-seed.ts",
+    "test:contrast": "tsx scripts/contrast.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { StatusIcon } from "@/components/ui/Pill";
 import { ErrorState, Loading } from "@/components/ui/States";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -135,7 +136,7 @@ export default function AuditTrail() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <label htmlFor="audit-specimen" className="label-mono text-[0.65rem] text-soft">
+          <label htmlFor="audit-specimen" className="label-mono text-xs text-soft">
             Specimen
           </label>
           <select id="audit-specimen" value={specimen} onChange={(e) => setSpecimen(e.target.value)} className="mt-2 min-h-12 w-full rounded-[14px] border border-white/15 bg-navy px-4 text-white">
@@ -156,7 +157,7 @@ export default function AuditTrail() {
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         {verified && !tamper ? (
           <div className={`flex items-center gap-4 rounded-[22px] border p-5 ${verified.ok ? "border-mint/70 bg-mint/10" : "border-rose/70 bg-rose/10"}`}>
-            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${verified.ok ? "bg-mint text-navy" : "bg-rose text-white"}`} aria-hidden>
+            <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${verified.ok ? "bg-mint text-navy" : "bg-alarm text-white"}`} aria-hidden>
               {verified.ok ? "✓" : "!"}
             </span>
             <div className="min-w-0 flex-1">
@@ -165,14 +166,14 @@ export default function AuditTrail() {
                 {code} · {verified.ok ? `Entries 1 to ${verified.checked} match their signed hashes.` : "The stored record differs from its signed hash."}
               </p>
             </div>
-            <span className={`label-mono hidden rounded-full px-2.5 py-0.5 text-[0.62rem] sm:inline ${verified.ok ? "bg-mint text-navy" : "bg-rose text-white"}`}>
+            <span className={`label-mono hidden rounded-full px-2.5 py-0.5 text-xs sm:inline ${verified.ok ? "bg-mint text-navy" : "bg-alarm text-white"}`}>
               {verified.ok ? "Intact" : "Tampered"}
             </span>
           </div>
         ) : null}
         {tamper ? (
           <div className="flex items-center gap-4 rounded-[22px] border border-rose/70 bg-[#5c1238]/60 p-5">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-rose font-bold text-white" aria-hidden>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-alarm font-bold text-white" aria-hidden>
               x
             </span>
             <div className="min-w-0 flex-1">
@@ -181,7 +182,7 @@ export default function AuditTrail() {
                 {code} · {tamper.field === "temp_c" ? "Temperature" : "Time"} altered after sign-off. Entries {tamper.tampered_seq + 1} onward no longer link up. {tamper.note}
               </p>
             </div>
-            <span className="label-mono hidden rounded-full bg-rose px-2.5 py-0.5 text-[0.62rem] text-white sm:inline">Tampered</span>
+            <span className="label-mono hidden rounded-full bg-alarm px-2.5 py-0.5 text-xs text-white sm:inline">Tampered</span>
           </div>
         ) : null}
       </div>
@@ -202,7 +203,7 @@ export default function AuditTrail() {
               </button>
             ))}
           </div>
-          <p className="label-mono text-[0.62rem] text-soft">
+          <p className="label-mono text-xs text-soft">
             Showing {rows.length} of {view?.rows.length ?? 0} entries
           </p>
         </div>
@@ -221,7 +222,9 @@ export default function AuditTrail() {
               return (
                 <li key={r.seq} className={`rounded-[18px] border bg-navy/80 ${changed ? "border-rose/80" : "border-white/12"}`}>
                   <button type="button" onClick={() => setOpen(isOpen ? null : r.seq)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-4 py-4 text-left sm:px-5">
-                    <span aria-hidden className={`hidden h-2 w-2 shrink-0 rounded-full sm:block ${changed ? "bg-rose" : "bg-mint"}`} />
+                    <span className="hidden sm:block">
+                      <StatusIcon tone={changed ? "problem" : "verified"} />
+                    </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                       <span className="font-semibold">
                         Entry {r.seq}
@@ -229,7 +232,8 @@ export default function AuditTrail() {
                         <span className="sm:hidden"> · {clock(r.device_time)}</span>
                         <span className="ml-2 hidden text-sm font-normal text-soft sm:inline">{clock(r.device_time)}</span>
                       </span>
-                      <span className={`label-mono w-fit rounded-full px-2.5 py-0.5 text-[0.62rem] sm:ml-auto ${changed ? "bg-rose text-white" : "bg-mint text-navy"}`}>
+                      <span className={`label-mono inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs sm:ml-auto ${changed ? "bg-alarm text-white" : "bg-mint text-navy"}`}>
+                        <StatusIcon tone={changed ? "problem" : "verified"} size={12} inherit />
                         {state === "changed" ? `Entry ${r.seq} was changed` : state === "broken_link" ? "Broken link" : "Chain intact"}
                       </span>
                     </span>
@@ -242,12 +246,12 @@ export default function AuditTrail() {
                       {changed && tamper && r.seq === tamper.tampered_seq && tamperedRow ? (
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="rounded-[14px] border border-white/12 p-4">
-                            <p className="label-mono text-[0.62rem] text-soft">Before</p>
+                            <p className="label-mono text-xs text-soft">Before</p>
                             <p className="mt-1">{show(tamper.field, tamper.before)}</p>
                             <p className="mt-1 break-all text-xs text-soft">Expected {r.stored_hash}</p>
                           </div>
                           <div className="rounded-[14px] border border-rose/50 p-4">
-                            <p className="label-mono text-[0.62rem] text-pink">After (flagged)</p>
+                            <p className="label-mono text-xs text-pink">After (flagged)</p>
                             <p className="mt-1">{show(tamper.field, tamper.after)}</p>
                             <p className="mt-1 break-all text-xs text-pink">Found {r.computed_hash}</p>
                           </div>

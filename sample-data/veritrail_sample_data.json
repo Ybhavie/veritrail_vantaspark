@@ -572,6 +572,157 @@
           "note": "Haemoglobin 12.4 g/dL"
         }
       ]
+    },
+    {
+      "code": "VT-1016",
+      "patient_code": "PT-2056",
+      "test_type": "Malaria smear",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Asha Naik, 34, of Morjim. Another patient has the same name, so she is confirmed by her code.",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 50
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 45,
+          "temp_c": 4.4
+        }
+      ]
+    },
+    {
+      "code": "VT-1017",
+      "patient_code": "PT-2057",
+      "test_type": "Haemoglobin",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Asha Naik, 61, of Tuem. Same name as VT-1016, a different patient with a different code.",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 30
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 25,
+          "temp_c": 4.1
+        }
+      ]
+    }
+  ],
+  "patients_note": "Fictional patients. The phone numbers are fake and stay on the server; no page shows them.",
+  "patients": [
+    {
+      "code": "PT-2041",
+      "name": "Sunita Gaonkar",
+      "age": 42,
+      "sex": "female",
+      "village": "Morjim",
+      "phone": "+91 90000 02041"
+    },
+    {
+      "code": "PT-2042",
+      "name": "Ramesh Harmalkar",
+      "age": 57,
+      "sex": "male",
+      "village": "Tuem",
+      "phone": "+91 90000 02042"
+    },
+    {
+      "code": "PT-2043",
+      "name": "Lata Velip",
+      "age": 35,
+      "sex": "female",
+      "village": "Poinguinim",
+      "phone": "+91 90000 02043"
+    },
+    {
+      "code": "PT-2044",
+      "name": "Prakash Gawde",
+      "age": 29,
+      "sex": "male",
+      "village": "Sattari",
+      "phone": "+91 90000 02044"
+    },
+    {
+      "code": "PT-3310",
+      "name": "Kavita Shetgaonkar",
+      "age": 48,
+      "sex": "female",
+      "village": "Valpoi",
+      "phone": "+91 90000 03310"
+    },
+    {
+      "code": "PT-2047",
+      "name": "Vinay Parab",
+      "age": 63,
+      "sex": "male",
+      "village": "Mandrem",
+      "phone": "+91 90000 02047"
+    },
+    {
+      "code": "PT-2048",
+      "name": "Seema Naik",
+      "age": 31,
+      "sex": "female",
+      "village": "Arambol",
+      "phone": "+91 90000 02048"
+    },
+    {
+      "code": "PT-2049",
+      "name": "Dattaram Gaude",
+      "age": 70,
+      "sex": "male",
+      "village": "Keri",
+      "phone": "+91 90000 02049"
+    },
+    {
+      "code": "PT-2051",
+      "name": "Rekha Mandrekar",
+      "age": 26,
+      "sex": "female",
+      "village": "Parcem",
+      "phone": "+91 90000 02051"
+    },
+    {
+      "code": "PT-2052",
+      "name": "Ganesh Pagi",
+      "age": 38,
+      "sex": "male",
+      "village": "Agonda",
+      "phone": "+91 90000 02052"
+    },
+    {
+      "code": "PT-2055",
+      "name": "Nilesh Korgaonkar",
+      "age": 45,
+      "sex": "male",
+      "village": "Pernem",
+      "phone": "+91 90000 02055"
+    },
+    {
+      "code": "PT-2056",
+      "name": "Asha Naik",
+      "age": 34,
+      "sex": "female",
+      "village": "Morjim",
+      "phone": "+91 90000 02056"
+    },
+    {
+      "code": "PT-2057",
+      "name": "Asha Naik",
+      "age": 61,
+      "sex": "female",
+      "village": "Tuem",
+      "phone": "+91 90000 02057"
     }
   ]
 }

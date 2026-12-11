@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
-import { ROLE_INFO, type Role } from "@/lib/demo";
+import { demoLoginEnabled, findDemoAccount } from "@/lib/demoAccounts";
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => ({}))) as { role?: string };
-  const role = body.role as Role;
-  if (!role || !(role in ROLE_INFO)) {
-    return NextResponse.json({ ok: false, message: "Pick one of the four demo roles." }, { status: 400 });
+  if (!demoLoginEnabled()) {
+    return NextResponse.json({ ok: false, message: "Demo sign in is turned off on this server." }, { status: 403 });
+  }
+  const body = (await request.json().catch(() => ({}))) as { account?: string; role?: string };
+  // A role alone means that role's main demo account.
+  const account = findDemoAccount(String(body.account ?? body.role ?? ""));
+  if (!account) {
+    return NextResponse.json({ ok: false, message: "Pick one of the demo accounts." }, { status: 400 });
   }
   const password = process.env.DEMO_PASSWORD;
   if (!password || !process.env.NEXT_PUBLIC_SUPABASE_URL) {
@@ -17,7 +21,7 @@ export async function POST(request: Request) {
   }
   const supabase = await supabaseServer();
   await supabase.auth.signOut();
-  const { error } = await supabase.auth.signInWithPassword({ email: ROLE_INFO[role].email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email: account.email, password });
   if (error) {
     return NextResponse.json(
       { ok: false, message: "Could not sign in to the demo account.", next: "The demo accounts may not exist yet. Run npm run seed, then try again." },

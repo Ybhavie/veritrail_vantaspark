@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ROLES, type Role } from "@/lib/demo";
 import { demoLogin } from "@/lib/demoLogin";
+import type { FacilityChoice } from "@/lib/demoAccounts";
 import { useOnline } from "@/components/ui/States";
 
 type Card = { title: string; tag: string; desc: string; short: string; tone: string; icon: string };
@@ -61,17 +62,18 @@ function Arrow({ tone }: { tone: string }) {
   );
 }
 
-export default function LoginCards() {
+export default function LoginCards({ choices }: { choices: Partial<Record<Role, FacilityChoice[]>> }) {
   const router = useRouter();
   const params = useSearchParams();
   const online = useOnline();
-  const [busy, setBusy] = useState<Role | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [picking, setPicking] = useState<Role | null>(null);
   const [error, setError] = useState<{ message: string; next?: string } | null>(null);
 
-  async function signIn(role: Role) {
-    setBusy(role);
+  async function signIn(account: string) {
+    setBusy(account);
     setError(null);
-    const r = await demoLogin(role);
+    const r = await demoLogin(account);
     if (!r.ok) {
       setError({ message: r.message, next: r.next });
       setBusy(null);
@@ -101,7 +103,12 @@ export default function LoginCards() {
           return (
             <li key={role}>
               <button
-                onClick={() => signIn(role)}
+                onClick={() => {
+                  // Roles with more than one facility pick the facility first.
+                  if ((choices[role]?.length ?? 0) > 1) setPicking(picking === role ? null : role);
+                  else signIn(role);
+                }}
+                aria-expanded={(choices[role]?.length ?? 0) > 1 ? picking === role : undefined}
                 disabled={busy !== null || !online}
                 aria-label={card.title}
                 className="role-card chamfer group flex h-full w-full flex-col rounded-[20px] p-5 text-left transition hover:-translate-y-0.5 disabled:opacity-60 sm:p-7"
@@ -112,7 +119,7 @@ export default function LoginCards() {
                   <span className="flex-1 font-display text-[1.15rem] font-bold leading-snug">{card.title}</span>
                   <Arrow tone={card.tone} />
                 </span>
-                <span className="mt-4 text-soft sm:hidden">{busy === role ? "Signing in" : card.short}</span>
+                <span className="mt-4 text-soft sm:hidden">{busy?.split(".")[0] === role ? "Signing in" : card.short}</span>
 
                 {/* Tablet and desktop layout */}
                 <span className="hidden items-start justify-between sm:flex">
@@ -125,11 +132,31 @@ export default function LoginCards() {
                 <span className="mt-2 hidden flex-1 text-sm text-soft sm:block">{card.desc}</span>
                 <span className="mt-6 hidden items-center justify-between border-t border-white/10 pt-4 sm:flex">
                   <span className="label-mono text-xs" style={{ color: card.tone }}>
-                    {busy === role ? "Signing in" : "Tap to enter"}
+                    {busy?.split(".")[0] === role ? "Signing in" : (choices[role]?.length ?? 0) > 1 ? "Tap to pick a facility" : "Tap to enter"}
                   </span>
                   <Arrow tone={card.tone} />
                 </span>
               </button>
+              {picking === role ? (
+                <div className="mt-3 rounded-[16px] border border-white/15 bg-navy/80 p-4">
+                  <p className="text-sm text-soft">{role === "nurse" ? "Which health centre?" : "Which lab?"}</p>
+                  <ul className="mt-3 grid gap-2">
+                    {choices[role]!.map((c) => (
+                      <li key={c.key}>
+                        <button
+                          type="button"
+                          onClick={() => signIn(c.key)}
+                          disabled={busy !== null || !online}
+                          className="flex min-h-12 w-full items-center justify-between rounded-[12px] border border-white/15 bg-white/5 px-4 text-left font-semibold transition hover:border-white/40 disabled:opacity-70"
+                        >
+                          <span>{c.facilityName}</span>
+                          <span className="label-mono text-xs text-soft">{busy === c.key ? "Signing in" : "Enter"}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </li>
           );
         })}

@@ -521,6 +521,57 @@
         }
       ],
       "alert": "Report cannot be authorised: specimen was rejected (Leaking)."
+    },
+    {
+      "code": "VT-1015",
+      "patient_code": "PT-2055",
+      "test_type": "Haemoglobin",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Every handoff confirmed by both sides, accepted and result recorded. Ready for the supervisor to authorise.",
+      "expected_status": "Verified",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 180
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 170,
+          "temp_c": 4.0
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 165,
+          "temp_c": 4.3
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 110,
+          "temp_c": 5.0
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 105,
+          "temp_c": 5.2
+        },
+        {
+          "type": "ACCEPTED",
+          "by": "lab",
+          "minutes_ago": 100
+        },
+        {
+          "type": "RESULT_RECORDED",
+          "by": "lab",
+          "minutes_ago": 60,
+          "note": "Haemoglobin 12.4 g/dL"
+        }
+      ]
     }
   ]
 }

@@ -96,7 +96,7 @@ export default function NextCard() {
     <div className="space-y-6">
       <div>
         <p className="label-mono text-soft">{ROLE_INFO[profile.role].title}{profile.facility_name ? ` at ${profile.facility_name}` : ""}</p>
-        <h1 className="mt-2 font-display text-3xl font-bold">Hello, {profile.full_name.split(" ").slice(-2, -1)[0] === "Dr." ? profile.full_name : profile.full_name.split(" ")[0]}</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold">Hello, {/^dr\.?$/i.test(profile.full_name.split(" ")[0]) ? profile.full_name : profile.full_name.split(" ")[0]}</h1>
       </div>
       <section aria-labelledby="next-title" className="glass-solid chamfer p-7 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-3">

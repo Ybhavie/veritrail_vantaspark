@@ -11,17 +11,36 @@ export default function ResultForm({ specimenId, version }: { specimenId: string
   const [value, setValue] = useState("");
   const [unit, setUnit] = useState("");
   const [note, setNote] = useState("");
+  const [tube, setTube] = useState("");
   const { run, busy, outcome, clear } = useAction("record_result");
-  const ready = value.trim().length > 0;
+  const ready = value.trim().length > 0 && tube.trim().length > 0;
 
   async function save() {
     clear();
     const text = [`${value.trim()}${unit.trim() ? ` ${unit.trim()}` : ""}`, note.trim()].filter(Boolean).join(". ");
-    await run({ p_specimen: specimenId, p_result: text, p_expected_version: version, p_device_time: new Date().toISOString() });
+    await run({
+      p_specimen: specimenId,
+      p_result: text,
+      p_expected_version: version,
+      p_device_time: new Date().toISOString(),
+      p_patient_code: tube.trim().toUpperCase(),
+    });
   }
 
   return (
     <div className="mt-4 space-y-3">
+      <div>
+        <label htmlFor={`${specimenId}-tube`} className="text-sm text-soft">Patient code on the tube</label>
+        <input
+          id={`${specimenId}-tube`}
+          value={tube}
+          maxLength={20}
+          autoComplete="off"
+          placeholder="PID-000123"
+          onChange={(e) => setTube(e.target.value.toUpperCase())}
+          className={inputClass}
+        />
+      </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
         <div>
           <label htmlFor={`${specimenId}-value`} className="text-sm text-soft">Result value</label>
@@ -39,7 +58,7 @@ export default function ResultForm({ specimenId, version }: { specimenId: string
       <Button disabled={busy || !ready} onClick={save}>
         {busy ? "Saving" : "Save result"}
       </Button>
-      {!ready ? <p className="text-sm text-soft">Enter the result value to save.</p> : null}
+      {!ready ? <p className="text-sm text-soft">{!tube.trim() ? "Type the patient code from the tube label to save." : "Enter the result value to save."}</p> : null}
       <ResultBanner outcome={outcome} onClose={clear} />
     </div>
   );

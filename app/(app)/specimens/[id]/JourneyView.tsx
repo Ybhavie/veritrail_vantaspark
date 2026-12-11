@@ -42,19 +42,23 @@ const BLOCK_TITLE: Record<string, string> = {
   exceptions: "an alert is still open",
   conflicts: "a conflict needs a decision",
   chain: "the audit chain does not verify",
+  patient: "the result names a different patient",
 };
+
+type Patient = { code: string; name: string | null; age: number | null; sex: string | null; village: string | null };
 
 const time = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
 
 async function load(id: string) {
   const sb = supabaseBrowser();
-  const [rows, events, states, handoffs, gate] = await Promise.all([
+  const [rows, events, states, handoffs, gate, patient] = await Promise.all([
     must<SpecimenRow[]>(sb.from("specimen_board").select("*").eq("id", id).limit(1)),
     must<EventRow[]>(sb.from("custody_events").select("*").eq("specimen_id", id).order("seq")),
     must<(EventState & { specimen_id?: string })[]>(sb.from("event_state").select("event_id, state, note").eq("specimen_id", id)),
     must<Handoff[]>(sb.from("handoffs").select("*").eq("specimen_id", id)),
     sb.rpc("report_gate", { p_specimen: id }),
+    sb.rpc("specimen_patient", { p_specimen: id }),
   ]);
   const ids = [...new Set(events.map((e) => e.actor_id).filter(Boolean))] as string[];
   const people = ids.length ? await must<{ id: string; full_name: string }[]>(sb.from("profiles").select("id, full_name").in("id", ids)) : [];
@@ -64,6 +68,8 @@ async function load(id: string) {
     states: Object.fromEntries(states.map((s) => [s.event_id, s])),
     handoffs,
     gate: (gate.data as Gate | null) ?? null,
+    // What this role may see of the patient. Never the phone number.
+    patient: (patient.data as Patient | null) ?? null,
     names: Object.fromEntries(people.map((p) => [p.id, p.full_name])),
   };
 }
@@ -198,7 +204,7 @@ export default function JourneyView({ id }: { id: string }) {
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!data?.row) return <ErrorState message="This specimen was not found, or you cannot see it." onRetry={reload} />;
 
-  const { row, events, states, handoffs, gate, names } = data;
+  const { row, events, states, handoffs, gate, names, patient } = data;
   const steps = events.map((e) => ({ e, chip: chipFor(e, states[e.id], handoffs) }));
   const confirmed = steps.filter((s) => s.chip.tone === "ok").length;
   const allMatched = handoffs.length === 2 && handoffs.every((h) => h.confirmed);
@@ -227,6 +233,10 @@ export default function JourneyView({ id }: { id: string }) {
             </h1>
             <StatusPill tone={tone}>{row.status_label}</StatusPill>
           </div>
+          <p className="mt-2 text-lg font-semibold">
+            {patient?.name ? `${patient.name}, ${patient.code}` : `Patient ${patient?.code ?? row.patient_code}`}
+            {patient?.age != null ? <span className="font-normal text-soft"> · {patient.age} years{patient.sex ? `, ${patient.sex}` : ""}{patient.village ? `, ${patient.village}` : ""}</span> : null}
+          </p>
           <p className="mt-2 text-soft">
             {row.test_type} · {row.origin_name} to {row.lab_name}
             <span className="hidden sm:inline">

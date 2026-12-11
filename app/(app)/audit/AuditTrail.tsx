@@ -8,6 +8,7 @@ type Row = {
   seq: number;
   label: string;
   ok: boolean;
+  state?: "ok" | "changed" | "broken_link";
   payload: Record<string, unknown>;
   device_time: string;
   stored_hash: string;
@@ -153,7 +154,7 @@ export default function AuditTrail() {
       {error ? <p className="mt-4 rounded-[16px] border border-rose/40 bg-navy/70 p-3 text-sm text-rose">{error}</p> : null}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        {verified ? (
+        {verified && !tamper ? (
           <div className={`flex items-center gap-4 rounded-[22px] border p-5 ${verified.ok ? "border-mint/70 bg-mint/10" : "border-rose/70 bg-rose/10"}`}>
             <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${verified.ok ? "bg-mint text-navy" : "bg-rose text-white"}`} aria-hidden>
               {verified.ok ? "✓" : "!"}
@@ -177,7 +178,7 @@ export default function AuditTrail() {
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Entry {tamper.tampered_seq} was changed</p>
               <p className="text-sm text-soft">
-                {code} · {tamper.field === "temp_c" ? "Temperature" : "Time"} altered after sign-off. {tamper.note}
+                {code} · {tamper.field === "temp_c" ? "Temperature" : "Time"} altered after sign-off. Entries {tamper.tampered_seq + 1} onward no longer link up. {tamper.note}
               </p>
             </div>
             <span className="label-mono hidden rounded-full bg-rose px-2.5 py-0.5 text-[0.62rem] text-white sm:inline">Tampered</span>
@@ -214,6 +215,8 @@ export default function AuditTrail() {
             {rows.map((r) => {
               const isOpen = open === r.seq;
               const changed = !r.ok;
+              const state = r.state ?? (r.ok ? "ok" : "changed");
+              const first = view?.first_bad_seq ?? null;
               const temp = typeof r.payload?.temp_c === "number" ? `${(r.payload.temp_c as number).toFixed(1)} C` : null;
               return (
                 <li key={r.seq} className={`rounded-[18px] border bg-navy/80 ${changed ? "border-rose/80" : "border-white/12"}`}>
@@ -227,7 +230,7 @@ export default function AuditTrail() {
                         <span className="ml-2 hidden text-sm font-normal text-soft sm:inline">{clock(r.device_time)}</span>
                       </span>
                       <span className={`label-mono w-fit rounded-full px-2.5 py-0.5 text-[0.62rem] sm:ml-auto ${changed ? "bg-rose text-white" : "bg-mint text-navy"}`}>
-                        {changed ? `Entry ${r.seq} was changed` : "Chain intact"}
+                        {state === "changed" ? `Entry ${r.seq} was changed` : state === "broken_link" ? "Broken link" : "Chain intact"}
                       </span>
                     </span>
                     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-soft transition-transform ${isOpen ? "rotate-180" : ""}`}>
@@ -241,13 +244,26 @@ export default function AuditTrail() {
                           <div className="rounded-[14px] border border-white/12 p-4">
                             <p className="label-mono text-[0.62rem] text-soft">Before</p>
                             <p className="mt-1">{show(tamper.field, tamper.before)}</p>
-                            <p className="mt-1 text-xs text-soft">Signed as {r.stored_hash.slice(0, 16)}</p>
+                            <p className="mt-1 break-all text-xs text-soft">Expected {r.stored_hash}</p>
                           </div>
                           <div className="rounded-[14px] border border-rose/50 p-4">
                             <p className="label-mono text-[0.62rem] text-pink">After (flagged)</p>
                             <p className="mt-1">{show(tamper.field, tamper.after)}</p>
-                            <p className="mt-1 text-xs text-pink">Hash mismatch: now {r.computed_hash.slice(0, 16)}</p>
+                            <p className="mt-1 break-all text-xs text-pink">Found {r.computed_hash}</p>
                           </div>
+                        </div>
+                      ) : state === "broken_link" ? (
+                        <div className="grid gap-1 text-sm">
+                          <p className="text-pink">
+                            This entry comes after entry {first}, which no longer matches. Each hash includes the one before it, so this entry cannot be trusted either.
+                          </p>
+                          <p className="break-all text-xs text-soft">Hash {r.stored_hash}</p>
+                        </div>
+                      ) : changed ? (
+                        <div className="grid gap-1 text-sm">
+                          <p className="text-pink">This entry does not match its signed hash.</p>
+                          <p className="break-all text-xs text-soft">Expected {r.stored_hash}</p>
+                          <p className="break-all text-xs text-pink">Found {r.computed_hash}</p>
                         </div>
                       ) : (
                         <div className="grid gap-1 text-sm">

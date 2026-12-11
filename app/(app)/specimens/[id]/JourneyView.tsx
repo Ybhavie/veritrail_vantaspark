@@ -263,6 +263,7 @@ export default function JourneyView({ id }: { id: string }) {
         </div>
         {isSupervisor && !authorised && !blocked ? <AuthoriseButton enabled busy={busy} onClick={authorise} className="w-full sm:w-auto" /> : null}
         {authorised ? <StatusPill tone="verified">Report authorised</StatusPill> : null}
+        {authorised && profile.role !== "courier" ? <Link href={`/specimens/${row.id}/lab-report`} className={buttonClass("primary", "w-full sm:w-auto")}>View report</Link> : null}
         <Link href={`/specimens/${row.id}/report`} className={buttonClass("glass", "w-full sm:w-auto")}>Audit report</Link>
       </header>
       <div className="mt-3">

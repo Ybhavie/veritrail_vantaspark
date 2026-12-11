@@ -75,7 +75,10 @@ export default function SpecimenFilters() {
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
               <Link href={`/specimens/${r.id}`} className="inline-flex min-h-11 items-center font-mono font-semibold underline-offset-4 hover:underline">{r.code}</Link>
               <span className="text-soft">{r.test_type} · {r.origin_name} to {r.lab_name} · {courierOf(r)}</span>
-              <span className={r.status_label === "Problem" ? "text-rose" : r.status_label === "Verified" ? "text-mint" : "text-amber"}>{r.status_label}</span>
+              <span className="flex items-center gap-3">
+                {r.stage === "authorised" ? <Link href={`/specimens/${r.id}/lab-report`} className="inline-flex min-h-11 items-center underline underline-offset-4">View report</Link> : null}
+                <span className={r.status_label === "Problem" ? "text-rose" : r.status_label === "Verified" ? "text-mint" : "text-amber"}>{r.status_label}</span>
+              </span>
             </li>
           ))}
         </ul>

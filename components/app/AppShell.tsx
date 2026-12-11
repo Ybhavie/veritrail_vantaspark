@@ -2,7 +2,7 @@
 
 import HelpPanel from "@/components/app/HelpPanel";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Navbar, { type NavLink } from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import { OfflineBanner } from "@/components/ui/States";
@@ -46,6 +46,7 @@ const NAV: Record<Role, NavLink[]> = {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const profile = useProfile();
   const router = useRouter();
+  const pathname = usePathname();
   const [leaving, setLeaving] = useState(false);
 
   // Time based alerts are checked by the database. Any open screen nudges the check.
@@ -87,7 +88,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         }
       />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">
+      <main id="main" key={pathname} className="page-fade mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-5 sm:py-10">
         {children}
       </main>
       <Footer />

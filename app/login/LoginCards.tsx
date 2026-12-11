@@ -98,10 +98,10 @@ export default function LoginCards({ choices }: { choices: Partial<Record<Role, 
         </div>
       ) : null}
       <ul className="mt-8 grid items-start gap-5 sm:mt-10 md:grid-cols-2">
-        {ROLES.map((role) => {
+        {ROLES.map((role, i) => {
           const card = CARDS[role];
           return (
-            <li key={role} className="flex flex-col">
+            <li key={role} className="card-in flex flex-col" style={{ animationDelay: `${i * 110}ms` }}>
               <button
                 onClick={() => {
                   // Roles with more than one facility pick the facility first.
@@ -111,7 +111,7 @@ export default function LoginCards({ choices }: { choices: Partial<Record<Role, 
                 aria-expanded={(choices[role]?.length ?? 0) > 1 ? picking === role : undefined}
                 disabled={busy !== null || !online}
                 aria-label={card.title}
-                className="role-card chamfer group flex w-full flex-1 flex-col rounded-[20px] p-5 text-left transition hover:-translate-y-0.5 disabled:opacity-60 sm:p-7"
+                className="role-card chamfer group flex w-full flex-1 flex-col rounded-[20px] p-5 text-left transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(237,36,157,0.55)] disabled:opacity-60 sm:p-7"
               >
                 {/* Phone layout */}
                 <span className="flex items-center gap-4 sm:hidden">

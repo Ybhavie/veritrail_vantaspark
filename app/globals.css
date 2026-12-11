@@ -389,3 +389,35 @@ body {
 /* Desktop nav: one row that scrolls sideways when there are many links. */
 .nav-scroll { scrollbar-width: none; }
 .nav-scroll::-webkit-scrollbar { display: none; }
+
+/* Login background: a slow gradient with soft colour splashes behind the cards. Decoration only. */
+.login-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: linear-gradient(120deg, #150f29, #1c1240, #12163a, #150f29); background-size: 300% 300%;
+  animation: login-shift 24s ease-in-out infinite; }
+.login-bg .blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: 0.35; will-change: transform; }
+.login-bg .blob-a { width: 34rem; height: 34rem; left: -8rem; top: -6rem; background: #ed249d; animation: blob-drift 26s ease-in-out infinite; }
+.login-bg .blob-b { width: 30rem; height: 30rem; right: -10rem; top: 20%; background: #9039e5; animation: blob-drift 32s ease-in-out infinite reverse; }
+.login-bg .blob-c { width: 26rem; height: 26rem; left: 30%; bottom: -12rem; background: #24306b; animation: blob-drift 38s ease-in-out infinite; }
+@keyframes login-shift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes blob-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(6rem, 3rem) scale(1.08); } 66% { transform: translate(-4rem, 5rem) scale(0.94); } }
+
+/* Cards slide and fade in one after another. */
+.card-in { animation: card-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Page change fade, Problem chip pulse, chain tick. */
+.page-fade { animation: page-fade 0.35s ease-out both; }
+@keyframes page-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.chip-pulse { animation: chip-pulse 2.4s ease-in-out infinite; }
+@keyframes chip-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(255 77 109 / 0); } 50% { box-shadow: 0 0 0 4px rgb(255 77 109 / 0.18); } }
+.tick-in { animation: tick-in 0.3s ease-out both; }
+@keyframes tick-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-bg, .login-bg .blob, .card-in, .page-fade, .chip-pulse, .tick-in { animation: none !important; }
+}
+
+/* Demo assistant thinking dots. */
+.dot-blink { animation: dot-blink 1s ease-in-out infinite; }
+@keyframes dot-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dot-blink { animation: none !important; } }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import CountUp from "@/components/ui/CountUp";
 import { useState } from "react";
 import { ErrorState, Loading } from "@/components/ui/States";
 import { must, useLive } from "@/lib/live";
@@ -108,7 +109,7 @@ function Tile({ label, value, note, tone }: { label: string; value: number; note
   return (
     <div className="chamfer glass flex flex-col rounded-[20px] p-5 lg:min-h-[200px]">
       <p className={`label-mono text-xs ${lab}`}>{label}</p>
-      <p className={`mt-2 font-display text-4xl font-bold lg:my-auto ${color}`}>{value}</p>
+      <p className={`mt-2 font-display text-4xl font-bold lg:my-auto ${color}`}><CountUp value={value} /></p>
       <p className="hidden text-sm text-soft lg:block">{note}</p>
     </div>
   );

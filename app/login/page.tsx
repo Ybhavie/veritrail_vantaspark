@@ -21,7 +21,12 @@ export default function LoginPage() {
         status={{ long: "Demo ready", short: "Demo" }}
         action={enabled ? <QuickDemo /> : undefined}
       />
-      <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-5 pb-20 pt-10 sm:pt-24">
+      <div aria-hidden className="login-bg">
+        <span className="blob blob-a" />
+        <span className="blob blob-b" />
+        <span className="blob blob-c" />
+      </div>
+      <main id="main" className="relative z-[1] mx-auto w-full max-w-4xl flex-1 px-5 pb-20 pt-10 sm:pt-24">
         <header className="sm:text-center">
           <p className="label-mono text-pink">Demo accounts, fake data only</p>
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-[2.6rem]">Choose your role to sign in</h1>

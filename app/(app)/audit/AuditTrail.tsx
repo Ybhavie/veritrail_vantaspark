@@ -45,6 +45,17 @@ export default function AuditTrail() {
   const [roles, setRoles] = useState<Record<number, string>>({});
   const [verified, setVerified] = useState<Result | null>(null);
   const [tamper, setTamper] = useState<Tamper | null>(null);
+  // Decoration only: entries tick in turn after a check. The states shown come from the real result.
+  const [tick, setTick] = useState(Number.MAX_SAFE_INTEGER);
+  const ticking = tamper ?? verified;
+  useEffect(() => {
+    const last = ticking?.rows.length ? Math.max(...ticking.rows.map((r) => r.seq)) : 0;
+    if (!ticking || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setTick(Number.MAX_SAFE_INTEGER); return; }
+    setTick(0);
+    let n = 0;
+    const id = setInterval(() => { n += 1; setTick(n); if (n >= last) clearInterval(id); }, 140);
+    return () => clearInterval(id);
+  }, [ticking]);
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState<"" | "verify" | "tamper">("");
@@ -218,7 +229,8 @@ export default function AuditTrail() {
               const first = view?.first_bad_seq ?? null;
               // Every entry after the first bad one cannot be trusted, because each hash includes the one before.
               const state = r.state ?? (first !== null && r.seq > first ? "broken_link" : r.ok ? "ok" : "changed");
-              const changed = state !== "ok";
+              const pending = r.seq > tick;
+              const changed = !pending && state !== "ok";
               const temp = typeof r.payload?.temp_c === "number" ? `${(r.payload.temp_c as number).toFixed(1)} C` : null;
               return (
                 <li key={r.seq} className={`rounded-[18px] border bg-navy/80 ${changed ? "border-rose/80" : "border-white/12"}`}>
@@ -233,9 +245,9 @@ export default function AuditTrail() {
                         <span className="sm:hidden"> · {clock(r.device_time)}</span>
                         <span className="ml-2 hidden text-sm font-normal text-soft sm:inline">{clock(r.device_time)}</span>
                       </span>
-                      <span className={`label-mono inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs sm:ml-auto ${changed ? "bg-alarm text-white" : "bg-mint text-navy"}`}>
+                      <span key={pending ? "p" : "d"} className={`label-mono inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs sm:ml-auto ${pending ? "bg-white/10 text-soft" : `tick-in ${changed ? "bg-alarm text-white" : "bg-mint text-navy"}`}`}>
                         <StatusIcon tone={changed ? "problem" : "verified"} size={12} inherit />
-                        {state === "changed" ? `Entry ${r.seq} was changed` : state === "broken_link" ? "Broken link" : "Chain intact"}
+                        {pending ? "Checking" : state === "changed" ? `Entry ${r.seq} was changed` : state === "broken_link" ? "Broken link" : "Chain intact"}
                       </span>
                     </span>
                     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-soft transition-transform ${isOpen ? "rotate-180" : ""}`}>

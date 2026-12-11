@@ -81,7 +81,7 @@ const dots: Record<Tone, string> = {
 
 export function StatusPill({ tone, children, pulse = false }: { tone: Tone; children: ReactNode; pulse?: boolean }) {
   return (
-    <span className={`label-mono inline-flex items-center gap-2 rounded-full border px-3 py-1 ${tones[tone]}`}>
+    <span className={`label-mono inline-flex items-center gap-2 rounded-full border px-3 py-1 ${tones[tone]} ${tone === "problem" ? "chip-pulse" : ""}`}>
       <span className={`inline-flex rounded-full ${pulse ? "pulse-dot" : ""}`}>
         <StatusIcon tone={tone} inherit />
       </span>

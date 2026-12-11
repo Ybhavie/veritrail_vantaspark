@@ -15,6 +15,7 @@ const NAV: Record<Role, NavLink[]> = {
     { href: "/specimens/new", label: "New specimen" },
     { href: "/nurse", label: "My specimens" },
     { href: "/recollections", label: "Recollections" },
+    { href: "/patients", label: "Record book" },
   ],
   courier: [
     { href: "/home", label: "Home" },
@@ -37,6 +38,7 @@ const NAV: Record<Role, NavLink[]> = {
     { href: "/exceptions", label: "Exceptions" },
     { href: "/outbox", label: "Outbox" },
     { href: "/staff", label: "Staff" },
+    { href: "/patients", label: "Record book" },
   ],
 };
 

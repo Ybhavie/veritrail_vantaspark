@@ -102,6 +102,11 @@ async function main() {
     const code = (await call(nurses[b], "pack_bundle", { p_specimens: tubes, p_lab: labIds[b % 2], p_temp_c: 5, p_idempotency_key: key() })).code as string;
     if (b < 2) await call(couriers[b + 1], "pickup_bundle", { p_code: code, p_temp_c: 5, p_idempotency_key: key() });
   }
+  // One patient seen at two centres: VT-1015's patient returns to Valpoi and has agreed to share.
+  const back = (await admin.from("specimens").select("patient_code, patient_id").eq("code", "VT-1015").single()).data!;
+  await admin.from("patients").update({ consent: true, consent_at: new Date().toISOString() }).eq("id", back.patient_id);
+  await call(nurses[1], "register_specimen", { p_patient_code: back.patient_code, p_test_type: "Malaria smear", p_collected_at: ago(45), p_lab_id: labIds[0], p_idempotency_key: key() });
+  console.log(`Patient ${back.patient_code} now has samples from Pernem and Valpoi.`);
   await admin.rpc("scan_alerts");
   const n = (await admin.from("specimens").select("id", { count: "exact", head: true })).count;
   console.log(`Volume added. ${n} specimens in total, ${failed} failed.`);

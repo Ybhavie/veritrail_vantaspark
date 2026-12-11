@@ -62,7 +62,7 @@ function toAlerts(exceptions: Exception[], conflicts: Conflict[], rows: Specimen
       code: codeOf(c.specimen_id),
       detail: c.summary,
       age: Math.round((now - new Date(c.created_at).getTime()) / 60000),
-      href: `/specimens/${c.specimen_id}`,
+      href: "/conflicts",
     });
   }
   return list;

@@ -8,7 +8,7 @@ export default function SpecimenCard({ row, children, route = true }: { row: Spe
     <li className="glass rounded-3xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`/specimens/${row.id}`} className="font-mono text-lg font-semibold tracking-wider underline-offset-4 hover:underline">
+          <Link href={`/specimens/${row.id}`} className="inline-flex min-h-11 items-center font-mono text-lg font-semibold tracking-wider underline-offset-4 hover:underline">
             {row.code}
           </Link>
           <p className="text-sm text-soft">

@@ -58,7 +58,7 @@ export default function Landing() {
               report.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/login">Try the live demo</ButtonLink>
+              <ButtonLink href="/login">Try the demo</ButtonLink>
               <ButtonLink href="#how" variant="glass">See how it works</ButtonLink>
             </div>
           </div>
@@ -131,16 +131,20 @@ export default function Landing() {
             </div>
             {[
               ["2", "sides confirm every handoff"],
-              ["8", "checks before a report is signed"],
-              ["0", "records ever overwritten"],
+              ["9", "checks before a report is signed"],
+              ["Append only", "Records are append only. Corrections are new entries, never edits."],
               ["1", "tap to see who did what, and when"],
             ].map(([n, t]) => (
               <div key={t} className="glass rounded-3xl p-7">
-                <p className="font-display text-5xl font-bold text-gradient">{n}</p>
+                <p className={`font-display font-bold text-gradient ${n.length > 2 ? "text-3xl" : "text-5xl"}`}>{n}</p>
                 <p className="mt-2 text-soft">{t}</p>
               </div>
             ))}
           </div>
+          <p className="mt-6 max-w-3xl text-soft">
+            Every custody entry is chained to the one before it, so any edit to history is detectable. Tamper evident, not tamper proof.
+            Publishing a daily fingerprint of the chain outside the database is planned.
+          </p>
         </section>
 
         {/* Team */}
@@ -167,7 +171,7 @@ export default function Landing() {
           </div>
           <div className="glass mt-10 flex flex-col items-start gap-4 rounded-3xl p-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="font-display text-2xl font-semibold">See a sample travel, live</h3>
+              <h3 className="font-display text-2xl font-semibold">See a sample travel on the map</h3>
               <p className="mt-1 text-soft">Sign in as any of the four roles on any device. The data is fictional.</p>
             </div>
             <ButtonLink href="/login">Open the demo</ButtonLink>

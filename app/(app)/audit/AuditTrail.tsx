@@ -196,7 +196,7 @@ export default function AuditTrail() {
                 type="button"
                 onClick={() => setFilter(f.key)}
                 aria-pressed={filter === f.key}
-                className={`min-h-10 rounded-full border px-4 text-sm ${filter === f.key ? "border-white/20 bg-white/15 text-white" : "border-white/10 bg-navy/60 text-soft"}`}
+                className={`min-h-11 rounded-full border px-4 text-sm ${filter === f.key ? "border-white/20 bg-white/15 text-white" : "border-white/10 bg-navy/60 text-soft"}`}
               >
                 <span className="hidden sm:inline">{f.long}</span>
                 <span className="sm:hidden">{f.short}</span>

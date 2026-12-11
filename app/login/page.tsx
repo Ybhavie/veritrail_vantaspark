@@ -26,7 +26,7 @@ export default function LoginPage() {
           <h1 className="mt-3 font-display text-4xl font-bold leading-tight sm:text-[2.6rem]">Choose your role to sign in</h1>
           <p className="mt-3 text-lg text-soft sm:hidden">Tap any station below to open its workspace.</p>
           <p className="mx-auto mt-3 hidden max-w-xl text-soft sm:block">
-            Select a station below to open its live VeriTrail workspace. No password is needed in the demo.
+            Select a station below to open its demo VeriTrail workspace. No password is needed in the demo.
           </p>
         </header>
         {enabled ? (

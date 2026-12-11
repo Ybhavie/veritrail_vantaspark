@@ -12,6 +12,15 @@ export type DemoAccount = {
 };
 
 const facilityName = (code: string | null) => data.facilities.find((f) => f.id === code)?.name ?? null;
+// Fictional staff names for the extra accounts, so every greeting uses a real looking name.
+const STAFF: Record<string, string> = {
+  "nurse.pernem": "Kiran Shirodkar",
+  "nurse.valpoi": "Savita Gaonkar",
+  "nurse.canacona": "Maria Fernandes",
+  "lab.panaji": "Rohini Sardesai",
+  "lab.margao": "Anil Dessai",
+};
+
 // The town is the first word of the facility name: Pernem, Valpoi, Canacona, Panaji, Margao.
 const town = (name: string) => name.split(" ")[0];
 
@@ -33,7 +42,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
       key: `${role}.${t.toLowerCase()}`,
       role,
       email: `${role}.${t.toLowerCase()}@veritrail.demo`,
-      name: `Demo ${role === "nurse" ? "Nurse" : "Lab"} ${t}`,
+      name: STAFF[`${role}.${t.toLowerCase()}`] ?? `${role === "nurse" ? "Nurse" : "Lab"} ${t}`,
       facilityCode: f.id,
       facilityName: f.name,
     };

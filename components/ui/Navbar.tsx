@@ -64,7 +64,7 @@ export default function Navbar({
             }`}
           >
             <span className={`h-2 w-2 rounded-full ${online ? "bg-mint pulse-dot" : "bg-amber"}`} />
-            {online ? "Live" : "Offline"}
+            {online ? "Demo" : "Offline"}
           </span>
         )}
         <div className="ml-auto hidden sm:ml-0 sm:block">{action}</div>

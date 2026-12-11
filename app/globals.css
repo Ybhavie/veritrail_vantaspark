@@ -25,15 +25,19 @@
 }
 
 html {
+  /* Anchored content stops below the sticky top bar. */
+  scroll-padding-top: 6rem;
   background: var(--color-base);
   -webkit-text-size-adjust: 100%;
+  /* Clip decorations that lean past the edge, without breaking the sticky top bar. */
+  overflow-x: clip;
 }
 
 body {
   background: var(--color-base);
   color: #fff;
   font-family: var(--font-sans);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {

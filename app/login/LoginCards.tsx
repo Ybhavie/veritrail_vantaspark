@@ -37,8 +37,8 @@ const CARDS: Record<Role, Card> = {
   supervisor: {
     title: "Sign in as Doctor or Supervisor",
     tag: "Oversight",
-    desc: "Resolve conflicting records, track live couriers, and oversee report approvals.",
-    short: "Resolve conflicts, monitor live transit, and oversee report approvals.",
+    desc: "Resolve conflicting records, track couriers on the map, and oversee report approvals.",
+    short: "Resolve conflicts, follow transit on the map, and oversee report approvals.",
     tone: "#34e3a0",
     icon: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM12 13a2 2 0 100-4 2 2 0 000 4zM8.5 16.5a4 4 0 017 0",
   },
@@ -97,11 +97,11 @@ export default function LoginCards({ choices }: { choices: Partial<Record<Role, 
           {error.next ? <p className="mt-1 text-soft">{error.next}</p> : null}
         </div>
       ) : null}
-      <ul className="mt-8 grid gap-5 sm:mt-10 md:grid-cols-2">
+      <ul className="mt-8 grid items-start gap-5 sm:mt-10 md:grid-cols-2">
         {ROLES.map((role) => {
           const card = CARDS[role];
           return (
-            <li key={role}>
+            <li key={role} className="flex flex-col">
               <button
                 onClick={() => {
                   // Roles with more than one facility pick the facility first.
@@ -111,7 +111,7 @@ export default function LoginCards({ choices }: { choices: Partial<Record<Role, 
                 aria-expanded={(choices[role]?.length ?? 0) > 1 ? picking === role : undefined}
                 disabled={busy !== null || !online}
                 aria-label={card.title}
-                className="role-card chamfer group flex h-full w-full flex-col rounded-[20px] p-5 text-left transition hover:-translate-y-0.5 disabled:opacity-60 sm:p-7"
+                className="role-card chamfer group flex w-full flex-1 flex-col rounded-[20px] p-5 text-left transition hover:-translate-y-0.5 disabled:opacity-60 sm:p-7"
               >
                 {/* Phone layout */}
                 <span className="flex items-center gap-4 sm:hidden">

@@ -60,7 +60,7 @@ function Card({ row, labs, requested, events, supervisor, onDone }: { row: Speci
   return (
     <li className="chamfer glass flex flex-col rounded-[24px] p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
-        <Link href={`/specimens/${row.id}`} className="font-display text-2xl font-bold underline-offset-4 hover:underline">
+        <Link href={`/specimens/${row.id}`} className="inline-flex min-h-11 items-center font-display text-2xl font-bold underline-offset-4 hover:underline">
           {row.code}
         </Link>
         <span className="label-mono rounded-full bg-[#8e1450] px-2.5 py-0.5 text-xs text-[#ffc2dd]">{r.label}</span>

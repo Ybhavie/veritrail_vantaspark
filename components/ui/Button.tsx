@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "glass" | "ghost" | "danger" | "success";
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-70 focus-visible:outline-2";
 
 const variants: Record<Variant, string> = {
   primary: "bg-accent text-white shadow-[0_8px_30px_-8px_rgba(237,36,157,0.7)] hover:brightness-110 active:scale-[0.98]",

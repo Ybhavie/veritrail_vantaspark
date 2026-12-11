@@ -66,6 +66,7 @@ export default function DecisionPanel({ specimenId, version }: { specimenId: str
         <Button variant="danger" disabled={busy || !reason} onClick={() => decide("rejected")}>
           Reject
         </Button>
+        {!reason ? <p className="text-sm text-soft">Pick a reason to reject.</p> : null}
       </div>
       <ResultBanner outcome={outcome} onClose={clear} />
     </div>

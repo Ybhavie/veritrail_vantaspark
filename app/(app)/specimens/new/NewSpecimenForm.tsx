@@ -75,7 +75,7 @@ export default function NewSpecimenForm() {
 
   if (saved) {
     return (
-      <div className="mx-auto max-w-xl">
+      <div className="roomy mx-auto max-w-xl">
         <SectionTitle eyebrow={prefill ? "Collected again" : "Registered"} title={saved.code} />
         <ResultBanner outcome={outcome} />
         <div className="mt-6 flex flex-wrap gap-3">
@@ -101,7 +101,7 @@ export default function NewSpecimenForm() {
   }
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div className="roomy mx-auto max-w-xl">
       <SectionTitle eyebrow={profile.facility_name ?? "Your centre"} title={prefill ? `Collect ${prefill.patient_code} again` : "Register a specimen"}>
         {prefill
           ? `${prefill.code} was rejected. The new sample is linked to it, and the old record stays visible as rejected.`
@@ -151,6 +151,9 @@ export default function NewSpecimenForm() {
         <Button type="submit" disabled={busy || !patient || !lab} className="w-full">
           {busy ? "Saving" : prefill ? "Save the new sample" : "Register specimen"}
         </Button>
+        {!busy && (!patient || !lab) ? (
+          <p className="text-sm text-soft">{!patient ? "Enter the patient code to continue." : "Pick a lab to continue."}</p>
+        ) : null}
         <ResultBanner outcome={outcome} onClose={clear} />
       </form>
     </div>

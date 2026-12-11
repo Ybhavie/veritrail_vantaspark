@@ -60,11 +60,11 @@ function Version({ letter, e, row, name, picked, onPick }: { letter: "A" | "B"; 
   return (
     <section className={`chamfer glass flex flex-col rounded-[24px] p-6 sm:p-7 ${picked ? "ring-2 ring-pink" : ""}`} aria-label={`Version ${letter}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="label-mono text-[0.68rem] text-pink">
+        <p className="label-mono text-xs text-pink">
           Version {letter} · {side}
           <span className="hidden sm:inline">{atLab ? "oratory" : e.actor_role === "nurse" ? " health centre" : ""}</span>
         </p>
-        <span className="label-mono rounded-full bg-violet/80 px-2.5 py-0.5 text-[0.65rem] text-[#d9c6ff]">{offline ? "Offline sync" : "Live network"}</span>
+        <span className="label-mono rounded-full bg-violet/80 px-2.5 py-0.5 text-xs text-[#d9c6ff]">{offline ? "Offline sync" : "Live network"}</span>
       </div>
       <h2 className="mt-4 font-display text-2xl font-bold">
         {side} says {SAYS[e.event_type] ?? e.event_type} {hm(e.device_time)}
@@ -125,7 +125,7 @@ function ConflictBlock({ c, a, b, row, names, count, onDone }: { c: Conflict; a:
             <span className="sm:hidden">Resolve conflict</span>
           </h1>
         </div>
-        <span className="label-mono hidden self-end rounded-full bg-[#8e1450] px-3 py-0.5 text-[0.68rem] text-[#ffc2dd] sm:inline">
+        <span className="label-mono hidden self-end rounded-full bg-[#8e1450] px-3 py-0.5 text-xs text-[#ffc2dd] sm:inline">
           {count} conflict{count === 1 ? "" : "s"} open
         </span>
       </header>
@@ -138,7 +138,7 @@ function ConflictBlock({ c, a, b, row, names, count, onDone }: { c: Conflict; a:
           </svg>
         </span>
         <div>
-          <p className="label-mono text-[0.68rem] text-pink">Why this is a conflict</p>
+          <p className="label-mono text-xs text-pink">Why this is a conflict</p>
           <p className="mt-1 sm:text-lg">
             {c.summary}
             <span className="hidden sm:inline"> Compare both records below and choose the verified timeline.</span>
@@ -159,13 +159,14 @@ function ConflictBlock({ c, a, b, row, names, count, onDone }: { c: Conflict; a:
           <p className="mt-1 text-sm text-soft">Required. Saved in the history with your decision.</p>
           <textarea id={`reason-${c.id}`} value={reason} onChange={(ev) => setReason(ev.target.value)} rows={2} maxLength={300} className={`${inputClass} mt-3`} />
           <div className="mt-3 flex flex-wrap gap-3">
-            <button type="button" onClick={confirm} disabled={busy || reason.trim().length < 5} className="bg-accent inline-flex min-h-11 items-center rounded-full px-6 font-semibold disabled:opacity-50">
+            <button type="button" onClick={confirm} disabled={busy || reason.trim().length < 5} className="bg-accent inline-flex min-h-11 items-center rounded-full px-6 font-semibold disabled:opacity-70">
               {busy ? "Saving" : "Confirm choice"}
             </button>
             <button type="button" onClick={() => setChosen(null)} className="min-h-11 rounded-full border border-white/20 px-5 font-semibold text-soft">
               Cancel
             </button>
           </div>
+          {reason.trim().length < 5 ? <p className="mt-2 text-sm text-soft">Write a reason of at least 5 characters to confirm.</p> : null}
         </div>
       ) : null}
       <div className="mt-3">

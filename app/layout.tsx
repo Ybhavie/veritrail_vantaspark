@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Poppins, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Background from "@/components/ui/Background";
+import CursorGlow from "@/components/ui/CursorGlow";
+import CardSpotlight from "@/components/ui/CardSpotlight";
 
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["600", "700", "800"] });
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
@@ -32,6 +34,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Background />
+        <CursorGlow />
+        <CardSpotlight />
         <div className="relative z-10 flex min-h-dvh flex-col">{children}</div>
       </body>
     </html>

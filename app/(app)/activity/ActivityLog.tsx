@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { StatusIcon } from "@/components/ui/Pill";
 import { ErrorState, Loading } from "@/components/ui/States";
 import { must, useLive } from "@/lib/live";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -71,7 +72,7 @@ export default function ActivityLog() {
       </div>
 
       <section className="chamfer glass mt-5 rounded-[24px] p-4 sm:p-6">
-        <p className="label-mono text-[0.62rem] text-soft">
+        <p className="label-mono text-xs text-soft">
           Showing {rows.length} of the latest {data.events.length} entries
         </p>
         {rows.length === 0 ? (
@@ -84,7 +85,9 @@ export default function ActivityLog() {
               const late = new Date(e.server_time).getTime() - new Date(e.device_time).getTime() >= 120_000;
               return (
                 <li key={e.id} className="flex items-start gap-3 py-3">
-                  <span aria-hidden className={`mt-2 h-2 w-2 shrink-0 rounded-full ${bad ? "bg-rose" : "bg-mint"}`} />
+                  <span className="mt-1">
+                    <StatusIcon tone={bad ? "problem" : "verified"} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <p>
                       <Link href={`/specimens/${e.specimen_id}`} className="font-semibold underline-offset-4 hover:underline">

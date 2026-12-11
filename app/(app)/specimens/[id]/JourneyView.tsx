@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useProfile } from "@/components/app/ProfileContext";
 import ResultBanner from "@/components/app/ResultBanner";
-import { StatusPill } from "@/components/ui/Pill";
+import { StatusIcon, StatusPill, type Tone } from "@/components/ui/Pill";
 import { ErrorState, Loading } from "@/components/ui/States";
 import { useAction } from "@/lib/actions";
 import { must, useLive } from "@/lib/live";
@@ -86,8 +86,15 @@ const CHIP: Record<Chip["tone"], string> = {
   muted: "bg-white/15 text-soft",
 };
 
+const CHIP_ICON: Record<Chip["tone"], Tone> = { ok: "verified", wait: "waiting", bad: "problem", muted: "neutral" };
+
 function ChipTag({ chip }: { chip: Chip }) {
-  return <span className={`label-mono inline-block rounded-full px-2.5 py-0.5 text-[0.68rem] ${CHIP[chip.tone]}`}>{chip.text}</span>;
+  return (
+    <span className={`label-mono inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs ${CHIP[chip.tone]}`}>
+      <StatusIcon tone={CHIP_ICON[chip.tone]} size={12} inherit />
+      {chip.text}
+    </span>
+  );
 }
 
 function Tick({ ok }: { ok: boolean }) {
@@ -110,15 +117,15 @@ function Detail({ e, row, names }: { e: EventRow; row: SpecimenRow; names: Recor
     <div className="mt-3 border-t border-white/10 pt-3">
       <dl className="hidden gap-4 text-sm sm:grid sm:grid-cols-3">
         <div>
-          <dt className="label-mono text-[0.68rem] text-faint">Site</dt>
+          <dt className="label-mono text-xs text-faint">Site</dt>
           <dd className="mt-1">{site}</dd>
         </div>
         <div>
-          <dt className="label-mono text-[0.68rem] text-faint">Recorded by</dt>
+          <dt className="label-mono text-xs text-faint">Recorded by</dt>
           <dd className="mt-1">{who}</dd>
         </div>
         <div>
-          <dt className="label-mono text-[0.68rem] text-faint">Temperature</dt>
+          <dt className="label-mono text-xs text-faint">Temperature</dt>
           <dd className="mt-1">{p.temp_c != null ? `${p.temp_c.toFixed(1)} C` : "Not recorded"} · {row.code}</dd>
         </div>
       </dl>
@@ -130,7 +137,7 @@ function Detail({ e, row, names }: { e: EventRow; row: SpecimenRow; names: Recor
       </p>
       {extra ? <p className="mt-2 text-sm text-soft">{extra}</p> : null}
       {e.device_time !== e.server_time && Math.abs(new Date(e.device_time).getTime() - new Date(e.server_time).getTime()) > 120000 ? (
-        <p className="label-mono mt-2 text-[0.68rem] text-faint">Synced at {time(e.server_time)}</p>
+        <p className="label-mono mt-2 text-xs text-faint">Synced at {time(e.server_time)}</p>
       ) : null}
     </div>
   );
@@ -243,7 +250,7 @@ export default function JourneyView({ id }: { id: string }) {
             </h2>
             <p className="mt-1 hidden text-sm text-soft sm:block">Open any step to inspect who recorded it, when, and the cold chain reading.</p>
           </div>
-          <span className={`label-mono hidden text-[0.68rem] sm:inline ${allMatched ? "text-mint" : "text-amber"}`}>
+          <span className={`label-mono hidden text-xs sm:inline ${allMatched ? "text-mint" : "text-amber"}`}>
             {allMatched ? "All handoffs matched" : "Handoff waiting"}
           </span>
         </div>
@@ -290,14 +297,14 @@ export default function JourneyView({ id }: { id: string }) {
                     <li key={c.key}>{c.detail}</li>
                   ))}
                 </ul>
-                <span className="label-mono mt-3 inline-block rounded-full bg-rose px-2.5 py-0.5 text-[0.68rem] text-[#2a0612]">Blocked</span>
+                <span className="label-mono mt-3 inline-block rounded-full bg-rose px-2.5 py-0.5 text-xs text-[#2a0612]">Blocked</span>
               </div>
             </div>
           </div>
           {problem ? (
             <div className="mt-4">
               <StepRow e={problem.e} chip={problem.chip} row={row} names={names} open onToggle={() => setOpenId(problem.e.id)} />
-              {row.open_alerts > 0 || row.open_conflicts > 0 ? <p className="label-mono mt-2 text-[0.68rem] text-pink">Supervisor notified</p> : null}
+              {row.open_alerts > 0 || row.open_conflicts > 0 ? <p className="label-mono mt-2 text-xs text-pink">Supervisor notified</p> : null}
             </div>
           ) : null}
           {isSupervisor ? <AuthoriseButton enabled={false} className="mt-4 w-full sm:hidden" /> : null}

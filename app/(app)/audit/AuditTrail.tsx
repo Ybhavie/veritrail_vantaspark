@@ -215,9 +215,10 @@ export default function AuditTrail() {
           <ul className="mt-5 grid gap-3">
             {rows.map((r) => {
               const isOpen = open === r.seq;
-              const changed = !r.ok;
-              const state = r.state ?? (r.ok ? "ok" : "changed");
               const first = view?.first_bad_seq ?? null;
+              // Every entry after the first bad one cannot be trusted, because each hash includes the one before.
+              const state = r.state ?? (first !== null && r.seq > first ? "broken_link" : r.ok ? "ok" : "changed");
+              const changed = state !== "ok";
               const temp = typeof r.payload?.temp_c === "number" ? `${(r.payload.temp_c as number).toFixed(1)} C` : null;
               return (
                 <li key={r.seq} className={`rounded-[18px] border bg-navy/80 ${changed ? "border-rose/80" : "border-white/12"}`}>

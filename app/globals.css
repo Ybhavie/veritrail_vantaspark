@@ -162,3 +162,150 @@ body {
 .leaflet-control-attribution a {
   color: #ff9fd3 !important;
 }
+
+/* Role sign in cards */
+.role-card {
+  background: linear-gradient(150deg, rgb(70 30 110 / 0.45), rgb(30 20 60 / 0.55));
+  border: 1px solid rgb(237 36 157 / 0.22);
+}
+.role-card:hover {
+  border-color: rgb(237 36 157 / 0.45);
+}
+
+/* Light that follows the pointer along a card border. Only a 1px ring, so text contrast is untouched. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  [data-spot]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(200px circle at var(--mx, -999px) var(--my, -999px), rgb(237 36 157 / 0.9), rgb(144 57 229 / 0.45) 45%, transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  [data-spot]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Live map */
+.vt-map .leaflet-container {
+  background: #0f132b;
+  font-family: inherit;
+}
+.vt-map .leaflet-tile-pane {
+  filter: sepia(1) hue-rotate(218deg) saturate(2.2) brightness(0.62) contrast(1.15);
+}
+.vt-map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 401;
+  pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 45%, transparent 60%, rgb(21 15 41 / 0.5));
+}
+.vt-route-glow {
+  filter: blur(6px);
+}
+.vt-map-btn {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(21 15 41 / 0.7);
+  backdrop-filter: blur(12px);
+  color: white;
+}
+.vt-map-btn:hover {
+  background: rgb(47 20 84 / 0.85);
+}
+.vt-pin {
+  display: block;
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  border: 3px solid #fff;
+}
+.vt-pin-centre {
+  background: #9039e5;
+  box-shadow: 0 0 0 6px rgb(144 57 229 / 0.25), 0 0 18px rgb(144 57 229 / 0.8);
+}
+.vt-pin-lab {
+  background: #34e3a0;
+  box-shadow: 0 0 0 6px rgb(52 227 160 / 0.22), 0 0 18px rgb(52 227 160 / 0.75);
+}
+.vt-map .vt-tip {
+  background: rgb(21 15 41 / 0.88);
+  color: #fff;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 12px;
+  box-shadow: none;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.vt-map .vt-tip::before {
+  display: none;
+}
+.vt-map .leaflet-control-attribution {
+  background: rgb(21 15 41 / 0.75);
+  color: rgb(255 255 255 / 0.8);
+  border-radius: 10px 0 0 0;
+  font-size: 11px;
+}
+.vt-map .leaflet-control-attribution a {
+  color: #f9a8d4;
+}
+
+/* Courier marker */
+.vt-courier {
+  position: relative;
+  height: 44px;
+  width: 44px;
+}
+.vt-dot {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #ed249d;
+  border: 3px solid #fff;
+  box-shadow: 0 0 16px 4px rgb(237 36 157 / 0.75);
+}
+.vt-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  border: 2px solid rgb(237 36 157 / 0.8);
+  animation: vt-ripple 2.4s ease-out infinite;
+}
+.vt-ring-2 {
+  animation-delay: 1.2s;
+}
+.vt-still .vt-ring {
+  display: none;
+}
+.vt-arrow {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+@keyframes vt-ripple {
+  from { transform: scale(0.6); opacity: 0.9; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+.vt-route-ahead {
+  animation: vt-flow 1.2s linear infinite;
+}
+@keyframes vt-flow {
+  to { stroke-dashoffset: -12; }
+}

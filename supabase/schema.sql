@@ -1866,6 +1866,7 @@ create table if not exists public.demo_seed (
 );
 alter table public.demo_seed enable row level security;
 revoke all on public.demo_seed from anon, authenticated;
+grant all on public.demo_seed to service_role;
 
 create or replace function public._register(
   p_actor uuid, p_role text, p_origin uuid, p_patient text, p_test text, p_collected timestamptz,

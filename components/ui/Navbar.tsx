@@ -17,7 +17,15 @@ export function Logo() {
   );
 }
 
-export default function Navbar({ links, action }: { links: NavLink[]; action?: ReactNode }) {
+export default function Navbar({
+  links,
+  action,
+  status,
+}: {
+  links: NavLink[];
+  action?: ReactNode;
+  status?: { long: string; short: string };
+}) {
   const path = usePathname();
   const online = useOnline();
   const [open, setOpen] = useState(false);
@@ -43,17 +51,25 @@ export default function Navbar({ links, action }: { links: NavLink[]; action?: R
             );
           })}
         </ul>
-        <span
-          className={`label-mono ml-auto hidden items-center gap-2 rounded-full border px-3 py-1 sm:inline-flex lg:ml-0 ${
-            online ? "border-mint/40 bg-mint/10 text-mint" : "border-amber/40 bg-amber/10 text-amber"
-          }`}
-        >
-          <span className={`h-2 w-2 rounded-full ${online ? "bg-mint pulse-dot" : "bg-amber"}`} />
-          {online ? "Live" : "Offline"}
-        </span>
+        {status && online ? (
+          <span className="label-mono ml-auto inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1 text-[#0b2a1e] lg:ml-0">
+            <span className="h-2 w-2 rounded-full bg-[#0b2a1e]" />
+            <span className="sm:hidden">{status.short}</span>
+            <span className="hidden sm:inline">{status.long}</span>
+          </span>
+        ) : (
+          <span
+            className={`label-mono ml-auto hidden items-center gap-2 rounded-full border px-3 py-1 sm:inline-flex lg:ml-0 ${
+              online ? "border-mint/40 bg-mint/10 text-mint" : "border-amber/40 bg-amber/10 text-amber"
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${online ? "bg-mint pulse-dot" : "bg-amber"}`} />
+            {online ? "Live" : "Offline"}
+          </span>
+        )}
         <div className="ml-auto hidden sm:ml-0 sm:block">{action}</div>
         <button
-          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 lg:hidden sm:ml-0"
+          className={`flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-navy lg:hidden ${status ? "" : "ml-auto sm:ml-0"}`}
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}

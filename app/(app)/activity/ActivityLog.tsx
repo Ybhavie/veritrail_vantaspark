@@ -35,6 +35,8 @@ function detail(e: EventRow) {
   if (typeof p.reason_label === "string") bits.push(p.reason_label);
   else if (typeof p.reason === "string" && e.event_type !== "rejected") bits.push(p.reason);
   if (typeof p.new_code === "string") bits.push(`now ${p.new_code}`);
+  // A duplicate always names the specimen it is linked to.
+  if (e.event_type === "duplicate_linked") bits.push(typeof p.original === "string" ? `duplicate of ${p.original}` : "original not recorded");
   if (typeof p.note === "string" && p.note) bits.push(p.note);
   return bits.join(" · ");
 }

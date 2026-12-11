@@ -28,6 +28,7 @@ const NAV: Record<Role, NavLink[]> = {
   supervisor: [
     { href: "/home", label: "Home" },
     { href: "/supervisor", label: "Dashboard" },
+    { href: "/reports", label: "Report gate" },
     { href: "/specimens", label: "Specimens" },
     { href: "/recollections", label: "Recollections" },
     { href: "/conflict-lab", label: "Conflict lab" },

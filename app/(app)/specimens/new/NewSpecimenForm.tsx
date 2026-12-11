@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useProfile } from "@/components/app/ProfileContext";
+import PatientPicker, { type PickedPatient } from "@/components/specimen/PatientPicker";
 import ResultBanner from "@/components/app/ResultBanner";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { SectionTitle } from "@/components/ui/Card";
@@ -24,7 +25,7 @@ export default function NewSpecimenForm() {
   const [labs, setLabs] = useState<Facility[] | null>(null);
   const [prefill, setPrefill] = useState<Prefill | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [patient, setPatient] = useState("");
+  const [patient, setPatient] = useState<PickedPatient | null>(null);
   const [test, setTest] = useState<string>(TESTS[0]);
   const [collected, setCollected] = useState(localInputValue());
   const [volume, setVolume] = useState("3");
@@ -41,7 +42,7 @@ export default function NewSpecimenForm() {
         if (recollectId) {
           const p = await must<Prefill>(sb.from("specimens").select("id, code, patient_code, test_type, lab_id").eq("id", recollectId).single());
           setPrefill(p);
-          setPatient(p.patient_code);
+          setPatient({ code: p.patient_code, name: null, age: null, sex: null, village: null });
           setTest(p.test_type);
           setLab(p.lab_id);
         }
@@ -63,7 +64,7 @@ export default function NewSpecimenForm() {
     e.preventDefault();
     clear();
     await run({
-      p_patient_code: patient.trim().toUpperCase(),
+      p_patient_code: patient?.code ?? "",
       p_test_type: test,
       p_collected_at: fromLocalInput(collected),
       p_lab_id: lab,
@@ -89,7 +90,7 @@ export default function NewSpecimenForm() {
             className={buttonClass("ghost")}
             onClick={() => {
               clear();
-              setPatient("");
+              setPatient(null);
               setCollected(localInputValue());
             }}
           >
@@ -105,23 +106,10 @@ export default function NewSpecimenForm() {
       <SectionTitle eyebrow={profile.facility_name ?? "Your centre"} title={prefill ? `Collect ${prefill.patient_code} again` : "Register a specimen"}>
         {prefill
           ? `${prefill.code} was rejected. The new sample is linked to it, and the old record stays visible as rejected.`
-          : "Use the patient code from the register, never the name. If this sample was already entered, VeriTrail links the copy to the original."}
+          : "Confirm the patient by code. The name is never enough on its own. If this sample was already entered, VeriTrail links the copy to the original."}
       </SectionTitle>
       <form onSubmit={submit} className="glass space-y-5 rounded-3xl p-6" noValidate>
-        <Field label="Patient code" htmlFor="patient" hint="3 to 20 capital letters, numbers or dashes, like PT-0042.">
-          <input
-            id="patient"
-            required
-            value={patient}
-            readOnly={!!prefill}
-            onChange={(e) => setPatient(e.target.value.toUpperCase())}
-            pattern="[A-Z0-9-]{3,20}"
-            autoComplete="off"
-            inputMode="text"
-            placeholder="PT-0042"
-            className={inputClass}
-          />
-        </Field>
+        <PatientPicker value={patient} onChange={setPatient} locked={!!prefill} />
         <Field label="Test" htmlFor="test">
           <select id="test" value={test} disabled={!!prefill} onChange={(e) => setTest(e.target.value)} className={inputClass}>
             {TESTS.map((t) => (
@@ -152,7 +140,7 @@ export default function NewSpecimenForm() {
           {busy ? "Saving" : prefill ? "Save the new sample" : "Register specimen"}
         </Button>
         {!busy && (!patient || !lab) ? (
-          <p className="text-sm text-soft">{!patient ? "Enter the patient code to continue." : "Pick a lab to continue."}</p>
+          <p className="text-sm text-soft">{!patient ? "Confirm the patient code to continue." : "Pick a lab to continue."}</p>
         ) : null}
         <ResultBanner outcome={outcome} onClose={clear} />
       </form>

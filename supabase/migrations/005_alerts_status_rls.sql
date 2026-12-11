@@ -11,12 +11,18 @@ $$;
 
 create or replace function public.scan_alerts()
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare
-  v_lim record; v_raised int := 0; v_resolved int := 0; n int;
 begin
   if coalesce(auth.role(), '') <> 'service_role' then
     perform public._require_role(array['nurse', 'courier', 'lab', 'supervisor']);
   end if;
+  return public._scan_alerts();
+end $$;
+
+create or replace function public._scan_alerts()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_lim record; v_raised int := 0; v_resolved int := 0; n int;
+begin
   select * into v_lim from public._limits();
 
   -- Sender recorded, receiver silent past the limit.
@@ -234,15 +240,3 @@ grant select on public.facilities, public.profiles, public.settings, public.stag
   public.recollections, public.reports, public.trips, public.courier_locations, public.specimen_board to authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
 
--- Functions: only the public actions are callable. Internal helpers start with an underscore.
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.prokind = 'f' loop
-    execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname not like '\_%' then
-      execute format('grant execute on function %s to authenticated', f.sig);
-    end if;
-  end loop;
-end $$;

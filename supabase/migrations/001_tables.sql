@@ -25,7 +25,7 @@ create table if not exists public.settings (
   handoff_limit_minutes int not null default 120 check (handoff_limit_minutes > 0),
   demo_handoff_limit_minutes int not null default 2 check (demo_handoff_limit_minutes > 0),
   transit_limit_minutes int not null default 240 check (transit_limit_minutes > 0),
-  demo_transit_limit_minutes int not null default 4 check (demo_transit_limit_minutes > 0),
+  demo_transit_limit_minutes int not null default 45 check (demo_transit_limit_minutes > 0),
   location_silent_minutes int not null default 10 check (location_silent_minutes > 0),
   demo_location_silent_minutes int not null default 2 check (demo_location_silent_minutes > 0),
   temp_min numeric not null default 2,

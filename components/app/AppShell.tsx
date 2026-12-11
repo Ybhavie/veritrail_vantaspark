@@ -34,6 +34,8 @@ const NAV: Record<Role, NavLink[]> = {
     { href: "/profiles", label: "Test profiles" },
     { href: "/recollections", label: "Recollections" },
     { href: "/conflicts", label: "Conflicts" },
+    { href: "/exceptions", label: "Exceptions" },
+    { href: "/outbox", label: "Outbox" },
   ],
 };
 

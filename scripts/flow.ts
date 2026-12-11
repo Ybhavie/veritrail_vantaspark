@@ -100,7 +100,50 @@ async function main() {
   }));
   check("Journey header shows each sample's own patient", views[0].code !== views[1].code && views[0].age !== views[1].age, views.map((v) => `${v.code} age ${v.age}`).join(" | "));
 
-  // 5. The named ready sample still passes.
+  // 5. Bundles: one scan moves every tube, a relay needs both couriers, a missing tube raises an alert.
+  c.courier2 = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+  if ((await c.courier2.auth.signInWithPassword({ email: "courier.north@veritrail.demo", password })).error) throw new Error("Sign in failed for the second courier.");
+  const tubes: string[] = [];
+  for (const t of ["Haemoglobin", "Widal test"]) {
+    const pat = must(await rpc("nurse", "create_patient", { p_full_name: "Bundle test", p_age: 30, p_sex: "male", p_village: "Testpur" }), "patient").code as string;
+    tubes.push(must(await rpc("nurse", "register_specimen", { p_patient_code: pat, p_test_type: t, p_collected_at: ago(20), p_lab_id: lab, p_idempotency_key: key() }), "register").specimen_id as string);
+  }
+  const bcode = must(await rpc("nurse", "pack_bundle", { p_specimens: tubes, p_lab: lab, p_temp_c: 5, p_idempotency_key: key() }), "pack").code as string;
+  must(await rpc("courier", "pickup_bundle", { p_code: bcode, p_temp_c: 5, p_idempotency_key: key() }), "pickup");
+  const st = (await c.supervisor.from("specimens").select("stage").in("id", tubes)).data ?? [];
+  check("One bundle scan moves every tube", st.length === 2 && st.every((x) => x.stage === "in_transit"), st.map((x) => x.stage).join(", "));
+  const c2id = (await c.courier2.auth.getUser()).data.user!.id;
+  const early = must(await rpc("courier2", "take_bundle", { p_code: bcode, p_place: "Mapusa", p_idempotency_key: key() }), "take");
+  check("A relay waits until both couriers confirm", String(early.message).startsWith("Waiting"), String(early.message));
+  must(await rpc("courier", "relay_bundle", { p_code: bcode, p_to: c2id, p_place: "Mapusa", p_idempotency_key: key() }), "relay");
+  must(await rpc("courier2", "deliver_bundle", { p_code: bcode, p_temp_c: 5, p_idempotency_key: key() }), "deliver");
+  const chk = must(await rpc("lab", "check_bundle", { p_code: bcode, p_received: [tubes[0]], p_extra: [], p_temp_c: 5, p_idempotency_key: key() }), "check");
+  check("A missing tube raises an alert", chk.ok === false && String(chk.message).includes("missing"), String(chk.message));
+
+  // 6. Rejection: recollection request and a simulated patient message; reassignment keeps the chain;
+  //    an open alert blocks the report until it is resolved with a reason.
+  const r = await journey("reject");
+  const rid = r.id;
+  const vr = await version(rid);
+  must(await rpc("lab", "lab_decision", { p_specimen: rid, p_decision: "rejected", p_reason: "too_little_blood", p_idempotency_key: key(), p_expected_version: vr }), "reject");
+  const rcode = (await c.supervisor.from("specimens").select("code").eq("id", rid).single()).data!.code as string;
+  const rec = (await c.supervisor.from("recollections").select("status").eq("specimen_id", rid)).data ?? [];
+  const box = (must(await rpc("supervisor", "list_outbox", { p_limit: 20 }), "outbox") as unknown as { specimen: string; body: string }[]).find((m) => m.specimen === rcode);
+  check("Rejection creates a recollection request and a patient message", rec.length === 1 && !!box, box?.body ?? "no message");
+  const margao = (await c.supervisor.from("facilities").select("id").eq("code", "LAB-MARGAO").single()).data!.id as string;
+  const re = await rpc("supervisor", "reassign_specimen", { p_specimen: rid, p_new_lab: margao, p_reason: "Rejected, send the new sample to Margao", p_idempotency_key: key(), p_expected_version: await version(rid) });
+  const ver = must(await rpc("supervisor", "verify_journey", { p_specimen: rid }), "verify");
+  check("Reassignment keeps the chain intact", !re.error && ver.ok === true, re.error?.message ?? "chain intact");
+  const e = await journey("alert");
+  must(await rpc("lab", "confirm_tube", { p_specimen: e.id, p_cap: "Red", p_tube: "Plain tube" }), "tube");
+  must(await rpc("lab", "record_result", { p_specimen: e.id, p_result: "", p_test_type: "Haemoglobin", p_values: { Haemoglobin: { value: "13", unit: "g/dL" } }, p_patient_code: e.pat, p_idempotency_key: key(), p_expected_version: await version(e.id) }), "result");
+  const blocked = await gate(e.id);
+  const exc = (await c.supervisor.from("exceptions").select("id").eq("specimen_id", e.id).eq("status", "open")).data ?? [];
+  for (const x of exc) must(await rpc("supervisor", "resolve_exception", { p_exception: x.id, p_note: "Tube checked again by the supervisor", p_idempotency_key: key() }), "resolve");
+  const open = await gate(e.id);
+  check("An open alert blocks the report until resolved with a reason", !blocked.ok && open.ok, `before ${blocked.ok}, after ${open.ok}`);
+
+  // 7. The named ready sample still passes.
   const v15 = (await c.supervisor.from("specimens").select("id").eq("code", "VT-1015").single()).data;
   const g3 = v15 ? await gate(v15.id as string) : null;
   check("VT-1015 still passes the report gate", !!g3?.ok, g3 ? `${g3.checks.length} checks` : "VT-1015 missing");

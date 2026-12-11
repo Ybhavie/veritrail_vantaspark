@@ -206,6 +206,12 @@ export default function JourneyView({ id }: { id: string }) {
 
   const { row, events, states, handoffs, gate, names, patient } = data;
   const steps = events.map((e) => ({ e, chip: chipFor(e, states[e.id], handoffs) }));
+  // The clinician view: why it was rejected and what happens next, so nobody needs to phone.
+  const rej = [...events].reverse().find((e) => e.event_type === "rejected");
+  const rejReason = (rej?.payload as { reason_label?: string; reason?: string } | undefined);
+  const rejection = row.stage === "rejected" && rej
+    ? `Rejected at ${row.lab_name.split(" ")[0]}: ${(rejReason?.reason_label ?? rejReason?.reason ?? "no reason given").replace(/_/g, " ").toLowerCase()}. Recollection requested. ${row.superseded_by_code ? `New sample ${row.superseded_by_code} pending.` : "New sample pending."}`
+    : null;
   const confirmed = steps.filter((s) => s.chip.tone === "ok").length;
   const allMatched = handoffs.length === 2 && handoffs.every((h) => h.confirmed);
   const authorised = row.stage === "authorised";
@@ -244,6 +250,7 @@ export default function JourneyView({ id }: { id: string }) {
               · {confirmed} of {steps.length} steps confirmed
             </span>
           </p>
+          {rejection ? <p className="mt-2 font-semibold text-rose">{rejection}</p> : null}
         </div>
         {isSupervisor && !authorised && !blocked ? <AuthoriseButton enabled busy={busy} onClick={authorise} className="w-full sm:w-auto" /> : null}
         {authorised ? <StatusPill tone="verified">Report authorised</StatusPill> : null}

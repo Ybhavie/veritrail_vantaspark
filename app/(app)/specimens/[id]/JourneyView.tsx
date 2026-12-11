@@ -123,8 +123,10 @@ function Detail({ e, row, names }: { e: EventRow; row: SpecimenRow; names: Recor
         </div>
       </dl>
       <p className="text-sm text-soft sm:hidden">
-        {who} at {site}
-        {p.temp_c != null ? ` (${p.temp_c.toFixed(1)} C)` : ""}.
+        {[who, /^(On the road|District health office)$/.test(site) ? site.toLowerCase() : site, p.temp_c != null ? `${p.temp_c.toFixed(1)} C` : null]
+          .filter(Boolean)
+          .join(", ")}
+        .
       </p>
       {extra ? <p className="mt-2 text-sm text-soft">{extra}</p> : null}
       {e.device_time !== e.server_time && Math.abs(new Date(e.device_time).getTime() - new Date(e.server_time).getTime()) > 120000 ? (

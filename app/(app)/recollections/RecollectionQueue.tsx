@@ -37,7 +37,7 @@ function reasonText(row: SpecimenRow, events: EventRow[]) {
   if (p.reason === "too_little_blood" && row.volume_ml != null) text = `Only ${row.volume_ml} mL in the tube.`;
   if (p.reason === "too_late") text = "Arrived too late for a valid test.";
   if (p.reason === "leaking") text = "The tube was leaking when it arrived.";
-  return { label: p.reason_label ?? "Rejected", text: p.note ? `${text} ${p.note}` : text, at: rej?.device_time ?? null };
+  return { label: p.reason_label ?? "Rejected", text: p.note || text, at: rej?.device_time ?? null };
 }
 
 function Card({ row, labs, requested, events, supervisor, onDone }: { row: SpecimenRow; labs: Facility[]; requested: boolean; events: EventRow[]; supervisor: boolean; onDone: () => void }) {

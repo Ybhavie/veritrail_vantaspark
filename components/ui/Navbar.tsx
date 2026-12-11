@@ -33,15 +33,15 @@ export default function Navbar({
     <header className="no-print sticky top-3 z-40 px-3">
       <nav aria-label="Main" className="glass mx-auto flex max-w-6xl items-center gap-3 rounded-full py-1.5 pl-5 pr-2">
         <Logo />
-        <ul className="mx-auto hidden items-center gap-1 rounded-full bg-white/5 p-1 lg:flex">
+        <ul className="nav-scroll mx-auto hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto rounded-full bg-white/5 p-1 lg:flex">
           {links.map((l) => {
             const active = path === l.href || (l.href !== "/" && path.startsWith(l.href + "/"));
             return (
-              <li key={l.href}>
+              <li key={l.href} className="shrink-0">
                 <Link
                   href={l.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center rounded-full px-4 text-sm font-semibold transition ${
+                  className={`flex min-h-11 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition ${
                     active ? "bg-white/15 text-white" : "text-soft hover:text-white"
                   }`}
                 >

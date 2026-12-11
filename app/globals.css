@@ -385,3 +385,7 @@ body {
   .audit-report table { page-break-inside: auto; }
   .audit-report tr { page-break-inside: avoid; }
 }
+
+/* Desktop nav: one row that scrolls sideways when there are many links. */
+.nav-scroll { scrollbar-width: none; }
+.nav-scroll::-webkit-scrollbar { display: none; }

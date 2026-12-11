@@ -14,12 +14,12 @@ const steps = [
   {
     n: "01",
     title: "Register and label",
-    body: "The nurse saves the sample with a patient code, never a name. VeriTrail gives it a code like VT-1042 and a QR label to print. If the same sample is entered twice, the copy is linked to the original, never deleted.",
+    body: "The nurse links each sample to a permanent patient code like PID-000123 and picks the test, which shows the right tube and cap colour. VeriTrail gives the sample a code like VT-1042 and a label that shows the patient code, never the name. If the same sample is entered twice, the copy is linked to the original, never deleted.",
   },
   {
     n: "02",
     title: "Both sides confirm each handoff",
-    body: "The centre says it sent the sample and the courier says they picked it up. The courier says they handed it over and the lab says it arrived. A handoff only counts when both records exist and agree.",
+    body: "The centre says it sent the sample and the courier says they picked it up. The courier says they handed it over and the lab says it arrived. A handoff only counts when both records exist and agree. Tubes can travel as one bundle, picked up with one scan and passed between couriers only when both confirm.",
   },
   {
     n: "03",
@@ -29,7 +29,7 @@ const steps = [
   {
     n: "04",
     title: "Reports pass a gate",
-    body: "A report can be signed off only when every handoff is confirmed, the lab accepted the sample, the result is in, nothing is open, and the record checks out. A rejected sample can never show as tested.",
+    body: "A report can be signed off only when every handoff is confirmed, the lab accepted the sample, the result matches the sample and its test, nothing is open, and the record checks out. A rejected sample can never show as tested: the centre is asked to collect again and the patient gets a simulated message.",
   },
 ];
 
@@ -131,7 +131,7 @@ export default function Landing() {
             </div>
             {[
               ["2", "sides confirm every handoff"],
-              ["9", "checks before a report is signed"],
+              ["10", "checks before a report is signed"],
               ["Append only", "Records are append only. Corrections are new entries, never edits."],
               ["1", "tap to see who did what, and when"],
             ].map(([n, t]) => (
@@ -143,8 +143,22 @@ export default function Landing() {
           </div>
           <p className="mt-6 max-w-3xl text-soft">
             Every custody entry is chained to the one before it, so any edit to history is detectable. Tamper evident, not tamper proof.
-            Publishing a daily fingerprint of the chain outside the database is planned.
           </p>
+          <h3 className="mt-12 font-display text-2xl font-semibold">What the demo does today</h3>
+          <ul className="mt-4 grid gap-3 text-soft sm:grid-cols-2">
+            {[
+              "Test profiles: tube type, cap colour, minimum volume, safe temperature and time limit for each test. The lab confirms the cap colour and tube.",
+              "Bundles: several tubes packed with one code, picked up with one scan, relayed between couriers with both confirming, and ticked off at the lab.",
+              "Exceptions page: late samples, temperature breaks, missing tubes and wrong tubes, each closed with a written reason.",
+              "Rejection without phone calls: a recollection request, a simulated patient message and one tap reassignment to another lab.",
+              "Staff IDs: every step shows who did it, with a name and an ID such as NUR-0001.",
+              "Public proof: a QR on the label opens a check of the record with no patient details, and a printable audit report lists every entry.",
+              "Patient record book: opened with the patient code plus a second check, history shared between centres only with consent, every open logged.",
+              "Demo mode: all names and data are fictional, and patient messages are simulated, never sent.",
+            ].map((f) => (
+              <li key={f} className="glass rounded-2xl p-4 text-sm">{f}</li>
+            ))}
+          </ul>
         </section>
 
         {/* Team */}

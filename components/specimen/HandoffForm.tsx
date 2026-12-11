@@ -4,6 +4,7 @@ import { useState } from "react";
 import ResultBanner from "@/components/app/ResultBanner";
 import { Button } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
+import TempField, { parseTemp } from "@/components/specimen/TempField";
 import { useAction } from "@/lib/actions";
 import { fromLocalInput, localInputValue } from "@/lib/time";
 
@@ -35,7 +36,7 @@ export default function HandoffForm({
       p_specimen: specimenId,
       p_event: event,
       p_device_time: earlier ? fromLocalInput(at) : new Date().toISOString(),
-      p_temp_c: askTemp && temp !== "" ? Number(temp) : null,
+      p_temp_c: askTemp ? parseTemp(temp) : null,
       p_note: note || null,
       p_expected_version: null,
     });
@@ -45,12 +46,7 @@ export default function HandoffForm({
     <form onSubmit={submit} className="mt-3 space-y-3" data-version={version}>
       <div className="flex flex-wrap items-end gap-3">
         {askTemp ? (
-          <div className="w-32">
-            <label htmlFor={`${idBase}-temp`} className="label-mono mb-1 block text-soft">
-              Cool box C
-            </label>
-            <input id={`${idBase}-temp`} type="number" step="0.1" inputMode="decimal" value={temp} onChange={(e) => setTemp(e.target.value)} className={inputClass} />
-          </div>
+          <TempField id={`${idBase}-temp`} value={temp} onChange={setTemp} label="Cool box C" />
         ) : null}
         <div className="min-w-40 flex-1">
           <label htmlFor={`${idBase}-note`} className="label-mono mb-1 block text-soft">
@@ -58,7 +54,7 @@ export default function HandoffForm({
           </label>
           <input id={`${idBase}-note`} value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} className={inputClass} />
         </div>
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || (askTemp && temp.trim() !== "" && parseTemp(temp) === null)}>
           {busy ? "Saving" : label}
         </Button>
       </div>

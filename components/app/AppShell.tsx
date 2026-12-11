@@ -1,5 +1,6 @@
 "use client";
 
+import HelpPanel from "@/components/app/HelpPanel";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar, { type NavLink } from "@/components/ui/Navbar";
@@ -91,6 +92,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <Footer />
       <OfflineBanner />
+      <HelpPanel role={profile.role} />
     </>
   );
 }

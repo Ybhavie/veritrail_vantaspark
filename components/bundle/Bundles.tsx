@@ -6,6 +6,7 @@ import ResultBanner from "@/components/app/ResultBanner";
 import { useProfile } from "@/components/app/ProfileContext";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
+import TempField, { parseTemp } from "@/components/specimen/TempField";
 import { callRpc, type Outcome } from "@/lib/actions";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { SpecimenRow } from "@/lib/types";
@@ -38,12 +39,7 @@ function Panel({ title, children }: { title: string; children: React.ReactNode }
 }
 
 function TempInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div>
-      <label htmlFor={id} className="text-sm text-soft">Cool box temperature in C</label>
-      <input id={id} type="number" step="0.1" inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
-    </div>
-  );
+  return <TempField id={id} value={value} onChange={onChange} />;
 }
 
 function BundleLine({ b, children }: { b: Bundle; children?: React.ReactNode }) {
@@ -71,7 +67,7 @@ export function NurseBundles({ rows, onDone }: { rows: SpecimenRow[]; onDone: ()
   const forLab = ready.filter((r) => r.lab_id === chosenLab);
   async function pack() {
     setBusy(true);
-    const res = await callRpc("pack_bundle", { p_specimens: picked, p_lab: chosenLab, p_temp_c: Number(temp), p_idempotency_key: key() });
+    const res = await callRpc("pack_bundle", { p_specimens: picked, p_lab: chosenLab, p_temp_c: parseTemp(temp), p_idempotency_key: key() });
     setOutcome(res);
     setBusy(false);
     if (res.ok) { setPicked([]); reload(); onDone(); }
@@ -101,8 +97,8 @@ export function NurseBundles({ rows, onDone }: { rows: SpecimenRow[]; onDone: ()
             ))}
           </ul>
           <TempInput id="bundle-temp" value={temp} onChange={setTemp} />
-          <Button disabled={busy || picked.length === 0 || temp === ""} onClick={pack}>{busy ? "Packing" : `Pack ${picked.length} tubes`}</Button>
-          {picked.length === 0 || temp === "" ? <p className="text-sm text-soft">Tick the tubes and enter the cool box temperature to pack.</p> : null}
+          <Button disabled={busy || picked.length === 0 || parseTemp(temp) === null} onClick={pack}>{busy ? "Packing" : `Pack ${picked.length} tubes`}</Button>
+          {picked.length === 0 || parseTemp(temp) === null ? <p className="text-sm text-soft">Tick the tubes and enter the cool box temperature to pack.</p> : null}
         </>
       )}
       <ResultBanner outcome={outcome} onClose={() => setOutcome(null)} />
@@ -152,7 +148,7 @@ export function CourierBundles({ onDone }: { onDone: () => void }) {
       </div>
       <TempInput id="pick-temp" value={temp} onChange={setTemp} />
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy || !bundleCode || temp === ""} onClick={() => act("pickup_bundle", { p_code: bundleCode, p_temp_c: Number(temp) })}>Pick up bundle</Button>
+        <Button disabled={busy || !bundleCode || parseTemp(temp) === null} onClick={() => act("pickup_bundle", { p_code: bundleCode, p_temp_c: parseTemp(temp) })}>Pick up bundle</Button>
         <Button variant="glass" disabled={busy || !bundleCode} onClick={() => act("take_bundle", { p_code: bundleCode, p_place: place })}>Take over from a courier</Button>
       </div>
       {!bundleCode ? <p className="text-sm text-soft">Type the bundle code to pick it up or take it over.</p> : null}
@@ -179,9 +175,9 @@ export function CourierBundles({ onDone }: { onDone: () => void }) {
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button variant="glass" disabled={busy || !to || place.trim().length < 2} onClick={() => act("relay_bundle", { p_code: b.code, p_to: to, p_place: place })}>Hand over to courier</Button>
-                <Button disabled={busy || temp === ""} onClick={() => act("deliver_bundle", { p_code: b.code, p_temp_c: Number(temp) })}>Hand over at the lab</Button>
+                <Button disabled={busy || parseTemp(temp) === null} onClick={() => act("deliver_bundle", { p_code: b.code, p_temp_c: parseTemp(temp) })}>Hand over at the lab</Button>
               </div>
-              {temp === "" ? <p className="mt-2 text-sm text-soft">Enter the cool box temperature above to hand over at the lab.</p> : null}
+              {parseTemp(temp) === null ? <p className="mt-2 text-sm text-soft">Enter the cool box temperature above to hand over at the lab.</p> : null}
             </BundleLine>
           ))}
         </ul>
@@ -203,7 +199,7 @@ export function LabBundles({ onDone }: { onDone: () => void }) {
   async function check(b: Bundle) {
     setBusy(true);
     const res = await callRpc("check_bundle", {
-      p_code: b.code, p_received: got, p_extra: extra.split(/[\s,]+/).filter(Boolean), p_temp_c: Number(temp), p_idempotency_key: key(),
+      p_code: b.code, p_received: got, p_extra: extra.split(/[\s,]+/).filter(Boolean), p_temp_c: parseTemp(temp), p_idempotency_key: key(),
     });
     setOutcome(res);
     setBusy(false);
@@ -231,8 +227,8 @@ export function LabBundles({ onDone }: { onDone: () => void }) {
                   <input id={`extra-${b.id}`} value={extra} onChange={(e) => setExtra(e.target.value.toUpperCase())} className={inputClass} />
                 </div>
                 <TempInput id={`ltemp-${b.id}`} value={temp} onChange={setTemp} />
-                <Button disabled={busy || temp === ""} onClick={() => check(b)}>{busy ? "Saving" : `Confirm ${got.length} of ${b.tubes.length} received`}</Button>
-                {temp === "" ? <p className="text-sm text-soft">Enter the temperature to confirm.</p> : null}
+                <Button disabled={busy || parseTemp(temp) === null} onClick={() => check(b)}>{busy ? "Saving" : `Confirm ${got.length} of ${b.tubes.length} received`}</Button>
+                {parseTemp(temp) === null ? <p className="text-sm text-soft">Enter the temperature to confirm.</p> : null}
               </div>
             ) : (
               <Button variant="glass" className="mt-2" onClick={() => { setOpen(b.id); setGot([]); }}>Check this bundle</Button>

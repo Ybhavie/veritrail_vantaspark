@@ -1825,7 +1825,7 @@ update public.facilities set name = 'Panaji Regional Diagnostic Lab' where code 
 
 -- Facility codes, names and positions from the file. Rows keep their ids, so every link stays.
 do $$
-declare r record;
+declare r record; v_old uuid; v_new uuid;
 begin
   for r in select * from (values
     ('C-PER', 'CEN-PERNEM', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7186, 73.7975),
@@ -1834,12 +1834,17 @@ begin
     ('L-PAN', 'LAB-PANAJI', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4989, 73.8278),
     ('L-MAR', 'LAB-MARGAO', 'Margao District Lab', 'lab', 'Margao', 15.275, 73.958)
   ) as v(old_code, new_code, name, kind, town, lat, lng) loop
-    -- An unused copy under the new code can appear if an older setup file was run again.
-    delete from public.facilities f where f.code = r.new_code
-      and exists (select 1 from public.facilities o where o.code = r.old_code)
-      and not exists (select 1 from public.specimens s where s.origin_id = f.id or s.lab_id = f.id)
-      and not exists (select 1 from public.profiles p where p.facility_id = f.id)
-      and not exists (select 1 from public.trips t where t.origin_id = f.id or t.lab_id = f.id);
+    -- If both the old and the new code exist, move every link to the old row and drop the copy.
+    select id into v_old from public.facilities where code = r.old_code;
+    select id into v_new from public.facilities where code = r.new_code;
+    if v_old is not null and v_new is not null then
+      update public.profiles set facility_id = v_old where facility_id = v_new;
+      update public.specimens set origin_id = v_old where origin_id = v_new;
+      update public.specimens set lab_id = v_old where lab_id = v_new;
+      update public.trips set origin_id = v_old where origin_id = v_new;
+      update public.trips set lab_id = v_old where lab_id = v_new;
+      delete from public.facilities where id = v_new;
+    end if;
     update public.facilities set code = r.new_code where code = r.old_code;
     insert into public.facilities (code, name, kind, town, lat, lng)
     values (r.new_code, r.name, r.kind, r.town, r.lat, r.lng)
@@ -1847,11 +1852,11 @@ begin
   end loop;
 end $$;
 
--- Test types used in the demo file, alongside the earlier ones.
+-- One test list with no overlaps. Older rows are not rechecked; the reset replaces them.
 alter table public.specimens drop constraint if exists specimens_test_type_check;
 alter table public.specimens add constraint specimens_test_type_check check (test_type in (
-  'Malaria smear', 'TB sputum', 'Complete blood count', 'Blood glucose', 'HIV screening', 'Dengue NS1',
-  'Fasting blood sugar', 'Widal test', 'TB sputum test', 'Haemoglobin'));
+  'Complete blood count', 'Malaria smear', 'Fasting blood sugar', 'HIV screening',
+  'Widal test', 'TB sputum test', 'Haemoglobin', 'Dengue NS1')) not valid;
 
 -- The demo file, stored by the seed script. Only the service role can read or write it.
 create table if not exists public.demo_seed (
@@ -1879,8 +1884,8 @@ begin
     perform public._fail('VT422', 'The patient code looks wrong.',
       'Use 3 to 20 capital letters, numbers or dashes, like PT-0042. Never type the patient name.', 'Fix the code and save again.');
   end if;
-  if p_test not in ('Malaria smear', 'TB sputum', 'Complete blood count', 'Blood glucose', 'HIV screening', 'Dengue NS1',
-    'Fasting blood sugar', 'Widal test', 'TB sputum test', 'Haemoglobin') then
+  if p_test not in ('Complete blood count', 'Malaria smear', 'Fasting blood sugar', 'HIV screening',
+    'Widal test', 'TB sputum test', 'Haemoglobin', 'Dengue NS1') then
     perform public._fail('VT422', 'Pick a test from the list.', 'The test type was not recognised.', 'Choose one of the listed tests.');
   end if;
   select * into v_lab from public.facilities where id = p_lab;
@@ -2120,4 +2125,36 @@ begin
   where status = 'open' and specimen_id in (
     select id from public.specimens where code in (select x->>'code' from jsonb_array_elements(v_data->'specimens') x where x ? 'recollection_spec'));
   return jsonb_build_object('ok', true, 'specimens', (select count(*) from public.specimens), 'message', 'Demo data is ready.');
+end $$;
+
+-- ===== 010_verify_after_break.sql =====
+-- Tamper evidence: once an entry fails, every later entry is reported as a broken link,
+-- because each hash includes the one before it. Used by the real check and the tamper demo copy.
+
+create or replace function public._verify_rows(p_rows jsonb)
+returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  r jsonb; v_idx int := 0; v_expected_prev text := repeat('0', 64); v_computed text;
+  v_link boolean; v_hash boolean; v_after boolean; v_state text; v_ok boolean := true; v_first int; v_out jsonb := '[]'::jsonb;
+begin
+  for r in select value from jsonb_array_elements(coalesce(p_rows, '[]'::jsonb)) loop
+    v_idx := v_idx + 1;
+    v_computed := public._event_hash(r->>'prev_hash', (r->>'specimen_id')::uuid, (r->>'seq')::int, r->>'event_type',
+      (r->>'actor_id')::uuid, r->>'actor_role', (r->>'device_time')::timestamptz, (r->>'server_time')::timestamptz, r->'payload');
+    v_link := (r->>'prev_hash') = v_expected_prev and (r->>'seq')::int = v_idx;
+    v_hash := v_computed = (r->>'hash');
+    -- Each hash covers the one before it, so nothing after the first bad entry can be trusted.
+    v_after := v_first is not null;
+    v_state := case when not v_hash then 'changed' when not v_link or v_after then 'broken_link' else 'ok' end;
+    if v_state <> 'ok' then
+      v_ok := false;
+      if v_first is null then v_first := (r->>'seq')::int; end if;
+    end if;
+    v_out := v_out || jsonb_build_array(jsonb_build_object(
+      'seq', (r->>'seq')::int, 'event_type', r->>'event_type', 'label', public._event_label(r->>'event_type'),
+      'link_ok', v_link and not v_after, 'hash_ok', v_hash, 'ok', v_state = 'ok', 'state', v_state,
+      'stored_hash', r->>'hash', 'computed_hash', v_computed, 'payload', r->'payload', 'device_time', r->>'device_time'));
+    v_expected_prev := r->>'hash';
+  end loop;
+  return jsonb_build_object('ok', v_ok, 'checked', v_idx, 'first_bad_seq', v_first, 'rows', v_out);
 end $$;

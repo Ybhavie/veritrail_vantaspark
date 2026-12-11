@@ -4,7 +4,7 @@
 
 -- Facility codes, names and positions from the file. Rows keep their ids, so every link stays.
 do $$
-declare r record;
+declare r record; v_old uuid; v_new uuid;
 begin
   for r in select * from (values
     ('C-PER', 'CEN-PERNEM', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7186, 73.7975),
@@ -13,12 +13,17 @@ begin
     ('L-PAN', 'LAB-PANAJI', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4989, 73.8278),
     ('L-MAR', 'LAB-MARGAO', 'Margao District Lab', 'lab', 'Margao', 15.275, 73.958)
   ) as v(old_code, new_code, name, kind, town, lat, lng) loop
-    -- An unused copy under the new code can appear if an older setup file was run again.
-    delete from public.facilities f where f.code = r.new_code
-      and exists (select 1 from public.facilities o where o.code = r.old_code)
-      and not exists (select 1 from public.specimens s where s.origin_id = f.id or s.lab_id = f.id)
-      and not exists (select 1 from public.profiles p where p.facility_id = f.id)
-      and not exists (select 1 from public.trips t where t.origin_id = f.id or t.lab_id = f.id);
+    -- If both the old and the new code exist, move every link to the old row and drop the copy.
+    select id into v_old from public.facilities where code = r.old_code;
+    select id into v_new from public.facilities where code = r.new_code;
+    if v_old is not null and v_new is not null then
+      update public.profiles set facility_id = v_old where facility_id = v_new;
+      update public.specimens set origin_id = v_old where origin_id = v_new;
+      update public.specimens set lab_id = v_old where lab_id = v_new;
+      update public.trips set origin_id = v_old where origin_id = v_new;
+      update public.trips set lab_id = v_old where lab_id = v_new;
+      delete from public.facilities where id = v_new;
+    end if;
     update public.facilities set code = r.new_code where code = r.old_code;
     insert into public.facilities (code, name, kind, town, lat, lng)
     values (r.new_code, r.name, r.kind, r.town, r.lat, r.lng)
@@ -26,11 +31,11 @@ begin
   end loop;
 end $$;
 
--- Test types used in the demo file, alongside the earlier ones.
+-- One test list with no overlaps. Older rows are not rechecked; the reset replaces them.
 alter table public.specimens drop constraint if exists specimens_test_type_check;
 alter table public.specimens add constraint specimens_test_type_check check (test_type in (
-  'Malaria smear', 'TB sputum', 'Complete blood count', 'Blood glucose', 'HIV screening', 'Dengue NS1',
-  'Fasting blood sugar', 'Widal test', 'TB sputum test', 'Haemoglobin'));
+  'Complete blood count', 'Malaria smear', 'Fasting blood sugar', 'HIV screening',
+  'Widal test', 'TB sputum test', 'Haemoglobin', 'Dengue NS1')) not valid;
 
 -- The demo file, stored by the seed script. Only the service role can read or write it.
 create table if not exists public.demo_seed (
@@ -58,8 +63,8 @@ begin
     perform public._fail('VT422', 'The patient code looks wrong.',
       'Use 3 to 20 capital letters, numbers or dashes, like PT-0042. Never type the patient name.', 'Fix the code and save again.');
   end if;
-  if p_test not in ('Malaria smear', 'TB sputum', 'Complete blood count', 'Blood glucose', 'HIV screening', 'Dengue NS1',
-    'Fasting blood sugar', 'Widal test', 'TB sputum test', 'Haemoglobin') then
+  if p_test not in ('Complete blood count', 'Malaria smear', 'Fasting blood sugar', 'HIV screening',
+    'Widal test', 'TB sputum test', 'Haemoglobin', 'Dengue NS1') then
     perform public._fail('VT422', 'Pick a test from the list.', 'The test type was not recognised.', 'Choose one of the listed tests.');
   end if;
   select * into v_lab from public.facilities where id = p_lab;

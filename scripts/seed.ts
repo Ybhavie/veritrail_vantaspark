@@ -8,6 +8,9 @@ const password = need("DEMO_PASSWORD");
 const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
 async function main() {
+  // Stop before changing anything if the latest migration has not been run.
+  const { error: me } = await admin.from("demo_seed").select("id").limit(1);
+  if (me) throw new Error("Run supabase/migrations/009_match_sample_data.sql in the Supabase SQL Editor first. " + me.message);
   const { error: ue } = await admin.from("facilities").upsert(
     DEMO_DATA.facilities.map((f) => ({ code: f.id, name: f.name, kind: f.kind, town: f.name.split(" ")[0], lat: f.lat, lng: f.lng })),
     { onConflict: "code" }

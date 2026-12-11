@@ -5,7 +5,7 @@ export const ROLE_INFO: Record<Role, { email: string; title: string; person: str
     email: "nurse@veritrail.demo",
     title: "Nurse",
     person: "Asha Naik",
-    place: "Mandovi Village Health Centre",
+    place: "Pernem Rural Health Centre",
     does: "Register samples, print labels, send them and collect again when asked.",
   },
   courier: {
@@ -19,7 +19,7 @@ export const ROLE_INFO: Record<Role, { email: string; title: string; person: str
     email: "lab@veritrail.demo",
     title: "Lab staff",
     person: "Meera Kamat",
-    place: "Panaji District Laboratory",
+    place: "Panaji Regional Diagnostic Lab",
     does: "Confirm receipt, accept or reject with a reason, record the result.",
   },
   supervisor: {

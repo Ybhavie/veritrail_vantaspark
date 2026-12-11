@@ -3,10 +3,10 @@
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 insert into public.facilities (code, name, kind, town, lat, lng) values
-  ('C-MAN', 'Mandovi Village Health Centre', 'centre', 'Aldona', 15.5937, 73.8737),
-  ('C-SAN', 'Sanguem Hills Health Centre', 'centre', 'Sanguem', 15.2295, 74.1508),
+  ('C-PER', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7213, 73.7972),
+  ('C-VAL', 'Valpoi Community Health Centre', 'centre', 'Valpoi', 15.5326, 74.1363),
   ('C-CAN', 'Canacona Coast Health Centre', 'centre', 'Chaudi', 15.0087, 74.0466),
-  ('L-PAN', 'Panaji District Laboratory', 'lab', 'Panaji', 15.4909, 73.8278),
+  ('L-PAN', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4909, 73.8278),
   ('L-MAR', 'Margao Regional Laboratory', 'lab', 'Margao', 15.2832, 73.9862)
 on conflict (code) do nothing;
 

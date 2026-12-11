@@ -11,7 +11,7 @@ export function need(name: string): string {
 }
 
 export const DEMO_USERS = [
-  { role: "nurse", email: "nurse@veritrail.demo", name: "Asha Naik", facility: "C-MAN" },
+  { role: "nurse", email: "nurse@veritrail.demo", name: "Asha Naik", facility: "C-PER" },
   { role: "courier", email: "courier@veritrail.demo", name: "Rohan Gaonkar", facility: null },
   { role: "lab", email: "lab@veritrail.demo", name: "Meera Kamat", facility: "L-PAN" },
   { role: "supervisor", email: "supervisor@veritrail.demo", name: "Dr. Vivek Shet", facility: null },

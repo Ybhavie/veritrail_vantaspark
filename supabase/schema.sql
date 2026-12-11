@@ -219,10 +219,10 @@ create table if not exists public.action_keys (
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 insert into public.facilities (code, name, kind, town, lat, lng) values
-  ('C-MAN', 'Mandovi Village Health Centre', 'centre', 'Aldona', 15.5937, 73.8737),
-  ('C-SAN', 'Sanguem Hills Health Centre', 'centre', 'Sanguem', 15.2295, 74.1508),
+  ('C-PER', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7213, 73.7972),
+  ('C-VAL', 'Valpoi Community Health Centre', 'centre', 'Valpoi', 15.5326, 74.1363),
   ('C-CAN', 'Canacona Coast Health Centre', 'centre', 'Chaudi', 15.0087, 74.0466),
-  ('L-PAN', 'Panaji District Laboratory', 'lab', 'Panaji', 15.4909, 73.8278),
+  ('L-PAN', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4909, 73.8278),
   ('L-MAR', 'Margao Regional Laboratory', 'lab', 'Margao', 15.2832, 73.9862)
 on conflict (code) do nothing;
 
@@ -1663,7 +1663,7 @@ begin
   end if;
 
   -- 1. Clean journey, report authorised
-  v1 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1001', 'Malaria smear', t - interval '6 hours');
+  v1 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1001', 'Malaria smear', t - interval '6 hours');
   perform public._seed_ev(v1, 'dispatched', n, 'nurse', t - interval '5 hours 50 minutes', '{"temp_c": 5.1}');
   perform public._seed_ev(v1, 'picked_up', k, 'courier', t - interval '5 hours 46 minutes', '{"temp_c": 5.0}');
   perform public._seed_ev(v1, 'delivered', k, 'courier', t - interval '4 hours 32 minutes', '{"temp_c": 4.8}');
@@ -1675,7 +1675,7 @@ begin
   perform public._seed_ev(v1, 'report_authorised', s, 'supervisor', t - interval '2 hours 40 minutes', '{"result": "Negative. No malaria parasites seen."}');
 
   -- 2. Tested, ready for sign off
-  v2 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1002', 'Complete blood count', t - interval '5 hours');
+  v2 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1002', 'Complete blood count', t - interval '5 hours');
   perform public._seed_ev(v2, 'dispatched', n, 'nurse', t - interval '4 hours 50 minutes', '{"temp_c": 4.6}');
   perform public._seed_ev(v2, 'picked_up', k, 'courier', t - interval '4 hours 45 minutes', '{"temp_c": 4.7}');
   perform public._seed_ev(v2, 'delivered', k, 'courier', t - interval '3 hours 40 minutes', '{"temp_c": 5.2}');
@@ -1684,11 +1684,11 @@ begin
   perform public._seed_ev(v2, 'result_recorded', l, 'lab', t - interval '1 hour', '{"result": "Haemoglobin 11.2 g/dL. White cells and platelets in normal range."}');
 
   -- 3. Sent by the centre, pickup never confirmed
-  v3 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1003', 'TB sputum', t - interval '3 hours 30 minutes');
+  v3 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1003', 'TB sputum', t - interval '3 hours 30 minutes');
   perform public._seed_ev(v3, 'dispatched', n, 'nurse', t - interval '3 hours', '{"temp_c": 6.2}');
 
   -- 4. Rejected for too little blood, then a stale result arrives and is refused
-  v4 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1004', 'Complete blood count', t - interval '7 hours', 0.4);
+  v4 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1004', 'Complete blood count', t - interval '7 hours', 0.4);
   perform public._seed_ev(v4, 'dispatched', n, 'nurse', t - interval '6 hours 50 minutes', '{"temp_c": 5.0}');
   perform public._seed_ev(v4, 'picked_up', k, 'courier', t - interval '6 hours 45 minutes', '{"temp_c": 5.1}');
   perform public._seed_ev(v4, 'delivered', k, 'courier', t - interval '5 hours 40 minutes', '{"temp_c": 5.4}');
@@ -1697,32 +1697,32 @@ begin
   perform public._seed_ev(v4, 'result_recorded', l, 'lab', t - interval '5 hours 10 minutes', '{"result": "Haemoglobin 12.0 g/dL.", "note": "Synced late from an offline tablet."}');
 
   -- 5. Conflict: lab receipt time is earlier than the centre send time
-  v5 := public._seed_reg(n, 'C-SAN', 'L-PAN', 'PT-1005', 'Dengue NS1', t - interval '2 hours 30 minutes');
+  v5 := public._seed_reg(n, 'C-VAL', 'L-PAN', 'PT-1005', 'Dengue NS1', t - interval '2 hours 30 minutes');
   perform public._seed_ev(v5, 'dispatched', n, 'nurse', t - interval '2 hours', '{"temp_c": 5.8}');
   perform public._seed_ev(v5, 'picked_up', k, 'courier', t - interval '1 hour 55 minutes', '{"temp_c": 5.9}');
   perform public._seed_ev(v5, 'delivered', k, 'courier', t - interval '50 minutes', '{"temp_c": 6.1}');
   perform public._seed_ev(v5, 'received', l, 'lab', t - interval '2 hours 20 minutes', '{"temp_c": 6.0, "note": "Lab tablet clock may be wrong."}');
 
   -- 6 and 7. Same patient, test and window recorded at two centres
-  v6 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-2201', 'HIV screening', t - interval '90 minutes');
+  v6 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-2201', 'HIV screening', t - interval '90 minutes');
   v7 := public._seed_reg(n, 'C-CAN', 'L-MAR', 'PT-2201', 'HIV screening', t - interval '80 minutes');
 
   -- 8. Warm specimen at the lab
-  v8 := public._seed_reg(n, 'C-SAN', 'L-PAN', 'PT-1008', 'Blood glucose', t - interval '4 hours');
+  v8 := public._seed_reg(n, 'C-VAL', 'L-PAN', 'PT-1008', 'Blood glucose', t - interval '4 hours');
   perform public._seed_ev(v8, 'dispatched', n, 'nurse', t - interval '3 hours 50 minutes', '{"temp_c": 6.0}');
   perform public._seed_ev(v8, 'picked_up', k, 'courier', t - interval '3 hours 45 minutes', '{"temp_c": 11.5, "note": "Cool box lid was loose."}');
   perform public._seed_ev(v8, 'delivered', k, 'courier', t - interval '2 hours 20 minutes', '{"temp_c": 10.8}');
   perform public._seed_ev(v8, 'received', l, 'lab', t - interval '2 hours 18 minutes', '{"temp_c": 10.6}');
 
   -- 9. On the road right now (simulated route on the map)
-  v9 := public._seed_reg(n, 'C-CAN', 'L-MAR', 'PT-1009', 'Malaria smear', t - interval '40 minutes');
+  v9 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1009', 'Malaria smear', t - interval '40 minutes');
   perform public._seed_ev(v9, 'dispatched', n, 'nurse', t - interval '22 minutes', '{"temp_c": 4.9}');
   perform public._seed_ev(v9, 'picked_up', k, 'courier', t - interval '20 minutes', '{"temp_c": 5.0}');
   insert into public.trips (courier_id, simulated, status, origin_id, lab_id, started_at)
-  values (null, true, 'active', (select id from public.facilities where code = 'C-CAN'), (select id from public.facilities where code = 'L-MAR'), t - interval '20 minutes');
+  values (null, true, 'active', (select id from public.facilities where code = 'C-PER'), (select id from public.facilities where code = 'L-PAN'), t - interval '20 minutes');
 
   -- 10 and 11. Rejected as too warm, collected again
-  v10 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1010', 'Dengue NS1', t - interval '26 hours');
+  v10 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1010', 'Dengue NS1', t - interval '26 hours');
   perform public._seed_ev(v10, 'dispatched', n, 'nurse', t - interval '25 hours 50 minutes', '{"temp_c": 7.5}');
   perform public._seed_ev(v10, 'picked_up', k, 'courier', t - interval '25 hours 45 minutes', '{"temp_c": 7.9}');
   perform public._seed_ev(v10, 'delivered', k, 'courier', t - interval '24 hours 10 minutes', '{"temp_c": 9.4}');
@@ -1730,19 +1730,19 @@ begin
   perform public._seed_ev(v10, 'rejected', l, 'lab', t - interval '24 hours', '{"reason": "too_warm", "reason_label": "Too warm"}');
   update public.exceptions set status = 'resolved', resolved_by = s, resolved_at = t - interval '23 hours', resolution_note = 'Handled by rejection and recollection.'
   where specimen_id = v10 and status = 'open';
-  v11 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1010', 'Dengue NS1', t - interval '45 minutes', 3, v10);
+  v11 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1010', 'Dengue NS1', t - interval '45 minutes', 3, v10);
 
   -- 12. Out of order: lab receipt arrived before the courier handover record
-  v12 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1012', 'TB sputum', t - interval '2 hours');
+  v12 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1012', 'TB sputum', t - interval '2 hours');
   perform public._seed_ev(v12, 'dispatched', n, 'nurse', t - interval '1 hour 40 minutes', '{"temp_c": 5.2}');
   perform public._seed_ev(v12, 'picked_up', k, 'courier', t - interval '1 hour 36 minutes', '{"temp_c": 5.3}');
   perform public._seed_ev(v12, 'received', l, 'lab', t - interval '12 minutes', '{"temp_c": 5.6}');
 
   -- 13. Fresh, ready to send
-  v13 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1013', 'Blood glucose', t - interval '15 minutes');
+  v13 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1013', 'Blood glucose', t - interval '15 minutes');
 
   -- 14. At the lab, waiting for accept or reject
-  v14 := public._seed_reg(n, 'C-MAN', 'L-PAN', 'PT-1014', 'Malaria smear', t - interval '3 hours');
+  v14 := public._seed_reg(n, 'C-PER', 'L-PAN', 'PT-1014', 'Malaria smear', t - interval '3 hours');
   perform public._seed_ev(v14, 'dispatched', n, 'nurse', t - interval '2 hours 50 minutes', '{"temp_c": 4.4}');
   perform public._seed_ev(v14, 'picked_up', k, 'courier', t - interval '2 hours 46 minutes', '{"temp_c": 4.5}');
   perform public._seed_ev(v14, 'delivered', k, 'courier', t - interval '25 minutes', '{"temp_c": 5.0}');
@@ -1805,3 +1805,15 @@ begin
     end if;
   end loop;
 end $$;
+
+-- ===== 008_rename_facilities.sql =====
+-- Rename the demo facilities on databases created before the new names.
+-- Codes move with the rows, so every specimen keeps its links.
+-- Running 002 again on an old database adds unused rows with the new codes first, so drop those.
+delete from public.facilities where code = 'C-PER' and exists (select 1 from public.facilities where code = 'C-MAN');
+delete from public.facilities where code = 'C-VAL' and exists (select 1 from public.facilities where code = 'C-SAN');
+update public.facilities set code = 'C-PER', name = 'Pernem Rural Health Centre', town = 'Pernem', lat = 15.7213, lng = 73.7972
+where code = 'C-MAN';
+update public.facilities set code = 'C-VAL', name = 'Valpoi Community Health Centre', town = 'Valpoi', lat = 15.5326, lng = 74.1363
+where code = 'C-SAN';
+update public.facilities set name = 'Panaji Regional Diagnostic Lab' where code = 'L-PAN';

@@ -63,7 +63,7 @@ function Card({ row, labs, requested, events, supervisor, onDone }: { row: Speci
         <Link href={`/specimens/${row.id}`} className="font-display text-2xl font-bold underline-offset-4 hover:underline">
           {row.code}
         </Link>
-        <span className="label-mono rounded-full bg-[#8e1450] px-2.5 py-0.5 text-[0.65rem] text-[#ffc2dd]">{r.label}</span>
+        <span className="label-mono rounded-full bg-[#8e1450] px-2.5 py-0.5 text-xs text-[#ffc2dd]">{r.label}</span>
       </div>
       <p className="mt-3 hidden sm:block">
         {row.test_type} · Patient {row.patient_code}
@@ -73,12 +73,12 @@ function Card({ row, labs, requested, events, supervisor, onDone }: { row: Speci
         {row.test_type} · {row.origin_name} · {row.patient_code}
       </p>
       <div className="mt-4 rounded-[16px] border border-rose/40 bg-navy/70 p-4">
-        <p className="label-mono hidden text-[0.65rem] text-pink sm:block">Rejection reason</p>
+        <p className="label-mono hidden text-xs text-pink sm:block">Rejection reason</p>
         <p className="text-sm sm:mt-1">{r.text}</p>
       </div>
       {supervisor ? (
         <div className="mt-4">
-          <label htmlFor={`lab-${row.id}`} className="label-mono text-[0.65rem] text-soft">
+          <label htmlFor={`lab-${row.id}`} className="label-mono text-xs text-soft">
             Reassign to another lab
           </label>
           <select id={`lab-${row.id}`} value={lab} onChange={(e) => setLab(e.target.value)} disabled={requested || busy} className="mt-2 min-h-12 w-full rounded-[14px] border border-white/15 bg-navy px-4 text-white">
@@ -93,7 +93,7 @@ function Card({ row, labs, requested, events, supervisor, onDone }: { row: Speci
       ) : null}
       <div className="mt-auto pt-5">
         {requested ? (
-          <p className="label-mono rounded-full border border-mint/40 py-3 text-center text-[0.7rem] text-mint">Recollection requested</p>
+          <p className="label-mono rounded-full border border-mint/40 py-3 text-center text-xs text-mint">Recollection requested</p>
         ) : (
           <button type="button" onClick={submit} disabled={busy} className="bg-accent inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full font-semibold text-white disabled:opacity-60">
             <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -134,7 +134,7 @@ export default function RecollectionQueue() {
             <span className="hidden sm:inline">Rejected samples waiting for recollection</span>
           </h1>
         </div>
-        <span className="label-mono hidden self-end rounded-full bg-[#8e1450] px-3 py-0.5 text-[0.68rem] text-[#ffc2dd] sm:inline">{today} rejected today</span>
+        <span className="label-mono hidden self-end rounded-full bg-[#8e1450] px-3 py-0.5 text-xs text-[#ffc2dd] sm:inline">{today} rejected today</span>
       </header>
       {n === 0 ? (
         <p className="mt-6 text-soft">No rejected samples are waiting. Anything the lab rejects shows up here.</p>

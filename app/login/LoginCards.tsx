@@ -117,14 +117,14 @@ export default function LoginCards() {
                 {/* Tablet and desktop layout */}
                 <span className="hidden items-start justify-between sm:flex">
                   <Icon card={card} />
-                  <span className="label-mono text-[0.68rem]" style={{ color: role === "supervisor" ? card.tone : "rgb(255 255 255 / 0.8)" }}>
+                  <span className="label-mono text-xs" style={{ color: role === "supervisor" ? card.tone : "rgb(255 255 255 / 0.8)" }}>
                     {card.tag}
                   </span>
                 </span>
                 <span className="mt-8 hidden font-display text-xl font-bold sm:block">{card.title}</span>
                 <span className="mt-2 hidden flex-1 text-sm text-soft sm:block">{card.desc}</span>
                 <span className="mt-6 hidden items-center justify-between border-t border-white/10 pt-4 sm:flex">
-                  <span className="label-mono text-[0.68rem]" style={{ color: card.tone }}>
+                  <span className="label-mono text-xs" style={{ color: card.tone }}>
                     {busy === role ? "Signing in" : "Tap to enter"}
                   </span>
                   <Arrow tone={card.tone} />

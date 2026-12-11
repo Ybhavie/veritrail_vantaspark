@@ -76,7 +76,7 @@ function AlertRow({ a, open, onToggle }: { a: Alert; open: boolean; onToggle: ()
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-11 w-full items-center gap-3 text-left">
         <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden />
         <span className="flex-1 font-semibold">{a.title}</span>
-        <span className={`label-mono rounded-full px-2.5 py-0.5 text-[0.68rem] ${chip} ${open ? "hidden sm:inline" : ""}`}>{a.chip}</span>
+        <span className={`label-mono rounded-full px-2.5 py-0.5 text-xs ${chip} ${open ? "hidden sm:inline" : ""}`}>{a.chip}</span>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden className={`shrink-0 transition ${open ? "rotate-180" : ""}`}>
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
@@ -84,7 +84,7 @@ function AlertRow({ a, open, onToggle }: { a: Alert; open: boolean; onToggle: ()
       {open ? (
         <div className="pb-1 pt-2">
           <div className="mb-3 flex items-center justify-between sm:hidden">
-            <span className={`label-mono rounded-full px-2.5 py-0.5 text-[0.68rem] ${chip}`}>{a.chip}</span>
+            <span className={`label-mono rounded-full px-2.5 py-0.5 text-xs ${chip}`}>{a.chip}</span>
             {a.code ? <span className="label-mono text-soft">{a.code}</span> : null}
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -107,7 +107,7 @@ function Tile({ label, value, note, tone }: { label: string; value: number; note
   const lab = tone === "rose" ? "text-[#ff8fb0]" : tone === "mint" ? "text-mint" : "text-soft";
   return (
     <div className="chamfer glass flex flex-col rounded-[20px] p-5 lg:min-h-[200px]">
-      <p className={`label-mono text-[0.68rem] ${lab}`}>{label}</p>
+      <p className={`label-mono text-xs ${lab}`}>{label}</p>
       <p className={`mt-2 font-display text-4xl font-bold lg:my-auto ${color}`}>{value}</p>
       <p className="hidden text-sm text-soft lg:block">{note}</p>
     </div>
@@ -135,12 +135,12 @@ function Throughput({ rows, at }: { rows: SpecimenRow[]; at: Date }) {
     <section className="chamfer glass rounded-[24px] p-5 sm:p-6" aria-labelledby="tp-title">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="label-mono hidden text-[0.68rem] text-pink sm:block">Live throughput</p>
+          <p className="label-mono hidden text-xs text-pink sm:block">Live throughput</p>
           <h2 id="tp-title" className="font-display text-xl font-bold">
             Samples per hour
           </h2>
         </div>
-        <span className="label-mono text-[0.68rem] text-pink">Peak {Math.max(...buckets)}/hr</span>
+        <span className="label-mono text-xs text-pink">Peak {Math.max(...buckets)}/hr</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H + 24}`} className="mt-4 w-full" role="img" aria-label={`Samples collected per hour over the last ${hours} hours. Peak ${Math.max(...buckets)} per hour.`}>
         <defs>
@@ -186,19 +186,19 @@ function MiniRoute({ trip, at }: { trip: Trip | undefined; at: Date }) {
     <section className="chamfer glass rounded-[24px] p-5 sm:p-6" aria-labelledby="route-title">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="label-mono hidden text-[0.68rem] text-pink sm:block">Live transit map</p>
+          <p className="label-mono hidden text-xs text-pink sm:block">Live transit map</p>
           <h2 id="route-title" className="font-display text-xl font-bold">
             <span className="sm:hidden">Live courier route</span>
             <span className="hidden sm:inline">Pernem to Panaji lab</span>
           </h2>
         </div>
         {trip ? (
-          <span className="label-mono inline-flex items-center gap-2 text-[0.68rem] text-pink sm:rounded-full sm:border sm:border-white/20 sm:px-3 sm:py-1 sm:text-white">
+          <span className="label-mono inline-flex items-center gap-2 text-xs text-pink sm:rounded-full sm:border sm:border-white/20 sm:px-3 sm:py-1 sm:text-white">
             <span className="hidden h-2 w-2 rounded-full bg-pink sm:inline-block" aria-hidden />
             {eta} min ETA
           </span>
         ) : (
-          <span className="label-mono text-[0.68rem] text-soft">No active trip</span>
+          <span className="label-mono text-xs text-soft">No active trip</span>
         )}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full rounded-[18px] border border-white/10 bg-navy" role="img" aria-label={trip ? `Courier is ${Math.round(frac * 100)} percent of the way from Pernem to Panaji` : "No courier on the road"}>
@@ -271,7 +271,7 @@ export default function SupervisorDashboard() {
             <span className="hidden sm:inline">District sample chain overview</span>
           </h1>
         </div>
-        <p className="label-mono text-[0.7rem] text-soft">
+        <p className="label-mono text-xs text-soft">
           Updated {updated} IST · {alerts.length} active flag{alerts.length === 1 ? "" : "s"}
         </p>
       </header>
@@ -287,12 +287,12 @@ export default function SupervisorDashboard() {
         <section className="chamfer glass rounded-[24px] p-5 sm:p-6 lg:order-1" aria-labelledby="alerts-title">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="label-mono hidden text-[0.68rem] text-pink sm:block">Supervisor queue</p>
+              <p className="label-mono hidden text-xs text-pink sm:block">Supervisor queue</p>
               <h2 id="alerts-title" className="font-display text-2xl font-bold">
                 Active chain alerts
               </h2>
             </div>
-            <span className="label-mono rounded-full bg-[#8e1450] px-3 py-0.5 text-[0.7rem] text-[#ffc2dd]">{alerts.length} open</span>
+            <span className="label-mono rounded-full bg-[#8e1450] px-3 py-0.5 text-xs text-[#ffc2dd]">{alerts.length} open</span>
           </div>
           {alerts.length === 0 ? (
             <p className="mt-5 text-soft">No open alerts. Every chain is moving as expected.</p>

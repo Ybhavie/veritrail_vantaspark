@@ -30,7 +30,7 @@ export default function NurseList() {
   const list = tab === "send" ? toSend : tab === "moving" ? moving : tab === "done" ? done : mine;
 
   return (
-    <div>
+    <div className="roomy">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionTitle eyebrow={profile.facility_name ?? "Your centre"} title="My specimens">
           Send each sample when the courier collects it. The courier confirms the pickup on their phone.

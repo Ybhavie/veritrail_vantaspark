@@ -58,7 +58,7 @@ export default function LabelView({ id }: { id: string }) {
             <p className="text-xs">To {row.lab_name}</p>
           </div>
         </div>
-        <p className="mt-3 border-t border-black/20 pt-2 text-[11px]">Scan to open the journey. Keep cold, 2 to 8 C.</p>
+        <p className="mt-3 border-t border-black/20 pt-2 text-xs">Scan to open the journey. Keep cold, 2 to 8 C.</p>
       </article>
       <p className="no-print mt-4 text-sm text-soft">Stick the label on the tube before you hand it to the courier.</p>
     </div>

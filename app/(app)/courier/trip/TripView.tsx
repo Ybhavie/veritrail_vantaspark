@@ -52,7 +52,7 @@ export default function TripView() {
   const { data, error, loading, reload } = useLive(load, ["facilities", "trips"]);
   const sharing = profile.role === "courier" && !!data?.trip && !data.trip.simulated;
   return (
-    <div>
+    <div className="roomy">
       <SectionTitle eyebrow="Courier workspace" title="Live trip map">
         Pernem Rural Health Centre to Panaji Regional Diagnostic Lab, along the real road.
       </SectionTitle>

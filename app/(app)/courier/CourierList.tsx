@@ -31,7 +31,7 @@ export default function CourierList() {
   const list = tab === "pickup" ? pickup : carrying;
 
   return (
-    <div>
+    <div className="roomy">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionTitle eyebrow="Courier" title="My route">
           Confirm each pickup and handover with the cool box temperature. The centre and the lab confirm their side, and only then does a handoff count.

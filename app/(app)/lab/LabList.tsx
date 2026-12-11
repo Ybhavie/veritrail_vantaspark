@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useProfile } from "@/components/app/ProfileContext";
 import DecisionPanel from "@/components/specimen/DecisionPanel";
 import HandoffForm from "@/components/specimen/HandoffForm";
+import ResultForm from "@/components/specimen/ResultForm";
 import SpecimenCard from "@/components/specimen/SpecimenCard";
 import { SectionTitle } from "@/components/ui/Card";
 import { Empty, ErrorState, Loading } from "@/components/ui/States";
@@ -49,8 +50,15 @@ export default function LabList() {
         ) : (
           list.map((r) => (
             <SpecimenCard key={r.id} row={r}>
-              {tab === "incoming" ? <HandoffForm specimenId={r.id} event="received" label="Received" version={r.version} /> : null}
+              {tab === "incoming" ? (
+                data.handoffs[r.id]?.c2l?.sender_event_id ? (
+                  <HandoffForm specimenId={r.id} event="received" label="Received" version={r.version} />
+                ) : (
+                  <p className="mt-4 text-sm text-soft">Waiting for the courier handover.</p>
+                )
+              ) : null}
               {tab === "decide" ? <DecisionPanel specimenId={r.id} version={r.version} /> : null}
+              {tab === "result" ? <ResultForm specimenId={r.id} version={r.version} /> : null}
             </SpecimenCard>
           ))
         )}

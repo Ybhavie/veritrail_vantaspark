@@ -1,0 +1,99 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import { useOnline } from "./States";
+
+export type NavLink = { href: string; label: string };
+
+export function Logo() {
+  return (
+    <Link href="/" className="flex min-h-11 items-center gap-2 font-display text-lg font-bold" aria-label="VeriTrail home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
+        <defs>
+          <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stopColor="#ed249d" />
+            <stop offset="1" stopColor="#9039e5" />
+          </linearGradient>
+        </defs>
+        <path d="M6 4h20l-10 24z" fill="url(#lg)" />
+        <circle cx="16" cy="12" r="3.2" fill="#150f29" />
+      </svg>
+      VeriTrail
+    </Link>
+  );
+}
+
+export default function Navbar({ links, action }: { links: NavLink[]; action?: ReactNode }) {
+  const path = usePathname();
+  const online = useOnline();
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="no-print sticky top-3 z-40 px-3">
+      <nav aria-label="Main" className="glass mx-auto flex max-w-6xl items-center gap-3 rounded-full py-1.5 pl-5 pr-2">
+        <Logo />
+        <ul className="mx-auto hidden items-center gap-1 rounded-full bg-white/5 p-1 lg:flex">
+          {links.map((l) => {
+            const active = path === l.href || (l.href !== "/" && path.startsWith(l.href + "/"));
+            return (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-10 items-center rounded-full px-4 text-sm font-semibold transition ${
+                    active ? "bg-white/15 text-white" : "text-soft hover:text-white"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <span
+          className={`label-mono ml-auto hidden items-center gap-2 rounded-full border px-3 py-1 sm:inline-flex lg:ml-0 ${
+            online ? "border-mint/40 bg-mint/10 text-mint" : "border-amber/40 bg-amber/10 text-amber"
+          }`}
+        >
+          <span className={`h-2 w-2 rounded-full ${online ? "bg-mint pulse-dot" : "bg-amber"}`} />
+          {online ? "Live" : "Offline"}
+        </span>
+        <div className="ml-auto hidden sm:ml-0 sm:block">{action}</div>
+        <button
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-white/10 lg:hidden sm:ml-0"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+            {open ? (
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            ) : (
+              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            )}
+          </svg>
+        </button>
+      </nav>
+      {open ? (
+        <div id="mobile-menu" className="glass-solid mx-auto mt-2 max-w-6xl rounded-3xl p-3 lg:hidden">
+          <ul className="flex flex-col">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-2xl px-4 font-semibold hover:bg-white/10"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {action ? <div className="mt-2 px-2 pb-1 sm:hidden">{action}</div> : null}
+        </div>
+      ) : null}
+    </header>
+  );
+}

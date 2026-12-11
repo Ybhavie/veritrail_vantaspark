@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CourierBundles } from "@/components/bundle/Bundles";
 import { useState } from "react";
 import { useProfile } from "@/components/app/ProfileContext";
 import HandoffForm from "@/components/specimen/HandoffForm";
@@ -40,6 +41,7 @@ export default function CourierList() {
           Trip map
         </Link>
       </div>
+      <CourierBundles onDone={reload} />
       <Tabs
         label="Route lists"
         value={tab}

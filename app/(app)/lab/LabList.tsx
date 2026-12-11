@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LabBundles } from "@/components/bundle/Bundles";
 import { useProfile } from "@/components/app/ProfileContext";
 import DecisionPanel from "@/components/specimen/DecisionPanel";
 import HandoffForm from "@/components/specimen/HandoffForm";
@@ -37,6 +38,7 @@ export default function LabList() {
       <SectionTitle eyebrow={profile.facility_name ?? "Laboratory"} title="Receive and inspect">
         Confirm receipt when the tube is in your hands. Then accept it, or reject it with a reason. A rejected specimen goes back to the centre for collection again.
       </SectionTitle>
+      <LabBundles onDone={reload} />
       <Tabs
         label="Lab lists"
         value={tab}

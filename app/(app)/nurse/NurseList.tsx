@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NurseBundles } from "@/components/bundle/Bundles";
 import { useState } from "react";
 import { useProfile } from "@/components/app/ProfileContext";
 import HandoffForm from "@/components/specimen/HandoffForm";
@@ -39,6 +40,7 @@ export default function NurseList() {
           New specimen
         </Link>
       </div>
+      <NurseBundles rows={mine} onDone={reload} />
       <Tabs
         label="Filter specimens"
         value={tab}

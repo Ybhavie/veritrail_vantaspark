@@ -1,9 +1,27 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { supabaseBrowser } from "@/lib/supabase/client";
 import { StatusPill } from "@/components/ui/Pill";
 import { clock, STAGE_LABEL, toneOf, type SpecimenRow } from "@/lib/types";
 
+// Courier names for the cards, loaded once per page.
+let courierNames: Promise<Record<string, string>> | null = null;
+function useCourierName(id: string | null) {
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!id) return;
+    courierNames ??= Promise.resolve(supabaseBrowser().rpc("list_couriers")).then(({ data }: { data: unknown }) =>
+      Object.fromEntries(((data as { id: string; name: string }[] | null) ?? []).map((c) => [c.id, c.name])),
+    );
+    courierNames.then((m) => setName(m[id] ?? null), () => setName(null));
+  }, [id]);
+  return name;
+}
+
 export default function SpecimenCard({ row, children, route = true }: { row: SpecimenRow; children?: ReactNode; route?: boolean }) {
+  const courier = useCourierName(row.courier_id);
   return (
     <li className="glass rounded-3xl p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -17,6 +35,7 @@ export default function SpecimenCard({ row, children, route = true }: { row: Spe
           {route ? (
             <p className="text-sm text-soft">
               {row.origin_name} to {row.lab_name}
+              {courier ? `, carried by ${courier}` : ""}
             </p>
           ) : null}
         </div>

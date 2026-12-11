@@ -132,14 +132,14 @@ export default function LoginCards({ choices }: { choices: Partial<Record<Role, 
                 <span className="mt-2 hidden flex-1 text-sm text-soft sm:block">{card.desc}</span>
                 <span className="mt-6 hidden items-center justify-between border-t border-white/10 pt-4 sm:flex">
                   <span className="label-mono text-xs" style={{ color: card.tone }}>
-                    {busy?.split(".")[0] === role ? "Signing in" : (choices[role]?.length ?? 0) > 1 ? "Tap to pick a facility" : "Tap to enter"}
+                    {busy?.split(".")[0] === role ? "Signing in" : (choices[role]?.length ?? 0) > 1 ? role === "courier" ? "Tap to pick a courier" : "Tap to pick a facility" : "Tap to enter"}
                   </span>
                   <Arrow tone={card.tone} />
                 </span>
               </button>
               {picking === role ? (
                 <div className="mt-3 rounded-[16px] border border-white/15 bg-navy/80 p-4">
-                  <p className="text-sm text-soft">{role === "nurse" ? "Which health centre?" : "Which lab?"}</p>
+                  <p className="text-sm text-soft">{role === "nurse" ? "Which health centre?" : role === "courier" ? "Which courier?" : "Which lab?"}</p>
                   <ul className="mt-3 grid gap-2">
                     {choices[role]!.map((c) => (
                       <li key={c.key}>

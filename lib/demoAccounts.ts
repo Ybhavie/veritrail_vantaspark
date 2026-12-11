@@ -9,6 +9,8 @@ export type DemoAccount = {
   name: string;
   facilityCode: string | null;
   facilityName: string | null;
+  /** What the sign in picker shows for accounts without a facility, such as couriers. */
+  pickLabel?: string;
 };
 
 const facilityName = (code: string | null) => data.facilities.find((f) => f.id === code)?.name ?? null;
@@ -33,6 +35,21 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     name: u.name,
     facilityCode: u.facility,
     facilityName: facilityName(u.facility),
+    pickLabel: u.role === "courier" ? `${u.name}, Pernem route` : undefined,
+  })),
+  // Three more couriers, so bundles can be relayed from one courier to another.
+  ...[
+    ["courier.north", "Sameer Kerkar", "North route"],
+    ["courier.central", "Nikita Parab", "Central route"],
+    ["courier.south", "Joel Pereira", "South route"],
+  ].map(([key, name, route]) => ({
+    key,
+    role: "courier" as Role,
+    email: `${key}@veritrail.demo`,
+    name,
+    facilityCode: null,
+    facilityName: null,
+    pickLabel: `${name}, ${route}`,
   })),
   // One more account for every facility: a nurse at each centre and a lab user at each lab.
   ...data.facilities.map((f) => {
@@ -59,9 +76,11 @@ export function facilityChoices(role: Role): FacilityChoice[] {
   const seen = new Set<string>();
   const out: FacilityChoice[] = [];
   for (const a of [...DEMO_ACCOUNTS.filter((x) => x.key === role), ...DEMO_ACCOUNTS.filter((x) => x.role === role && x.key !== role)]) {
-    if (!a.facilityCode || !a.facilityName || seen.has(a.facilityCode)) continue;
-    seen.add(a.facilityCode);
-    out.push({ key: a.key, facilityName: a.facilityName });
+    const label = a.facilityName ?? a.pickLabel;
+    const id = a.facilityCode ?? a.key;
+    if (!label || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ key: a.key, facilityName: label });
   }
   return out;
 }

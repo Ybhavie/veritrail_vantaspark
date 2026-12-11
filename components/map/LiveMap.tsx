@@ -17,6 +17,7 @@ export type MapFacility = { id: string; code: string; name: string; kind: "centr
 
 // Free dark base map with no key. Labels come from a matching reference layer.
 const TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const LABELS = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
 const ATTRIBUTION = 'Tiles &copy; <a href="https://www.esri.com">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Route via OSRM';
 
@@ -61,8 +62,9 @@ export default function LiveMap({ facilities, trip }: { facilities: MapFacility[
     const map = L.map(el.current, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
     map.attributionControl.setPrefix(false);
     map.setView(bounds.getCenter(), 9);
-    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 16 }).addTo(map);
-    L.tileLayer(LABELS, { maxZoom: 16, pane: "overlayPane", className: "vt-labels", opacity: 0.8 }).addTo(map);
+    // A tile the server lacks is drawn as a clear square instead of a broken image.
+    L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 16, maxNativeZoom: 16, errorTileUrl: BLANK }).addTo(map);
+    L.tileLayer(LABELS, { maxZoom: 16, maxNativeZoom: 16, errorTileUrl: BLANK, pane: "overlayPane", className: "vt-labels", opacity: 0.8 }).addTo(map);
 
     // Soft glow: a wide faint band, a violet halo, then a thin bright line.
     L.polyline(ROUTE_POINTS, { color: "#ed249d", weight: 18, opacity: 0.14, interactive: false, className: "vt-route-glow" }).addTo(map);

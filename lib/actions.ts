@@ -18,6 +18,15 @@ export async function callRpc(fn: string, args: Record<string, unknown>): Promis
     if (error) {
       const code = (error as { code?: string }).code ?? "";
       if (code.startsWith("VT")) {
+        // A refused action leaves no row, so record the refusal separately. Never blocks the screen.
+        void supabaseBrowser()
+          .rpc("log_refusal", {
+            p_action: fn,
+            p_code: code,
+            p_reason: error.message,
+            p_specimen: typeof args.p_specimen === "string" ? args.p_specimen : null,
+          })
+          .then(() => undefined, () => undefined);
         return { ok: false, message: error.message, why: (error as { details?: string }).details, next: (error as { hint?: string }).hint };
       }
       if (code === "PGRST301" || /JWT/i.test(error.message)) {

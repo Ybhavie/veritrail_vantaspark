@@ -8,7 +8,7 @@ import { must, useLive } from "@/lib/live";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { clock, EVENT_LABEL, timeAgo, type EventRow } from "@/lib/types";
 
-type Filter = "all" | "nurse" | "courier" | "lab" | "supervisor" | "problems";
+type Filter = "all" | "nurse" | "courier" | "lab" | "supervisor" | "problems" | "refused";
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "nurse", label: "Nurse" },
@@ -16,7 +16,11 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "lab", label: "Lab" },
   { key: "supervisor", label: "Supervisor" },
   { key: "problems", label: "Problems" },
+  { key: "refused", label: "Refused" },
 ];
+type Refusal = { id: number; at: string; role: string; who: string; action: string; code: string; reason: string; specimen: string | null };
+// Plain words for the action names the server reports.
+const ACTION = (a: string) => a.replace(/_/g, " ");
 const PROBLEM = new Set(["rejected", "report_blocked", "reassigned", "duplicate_linked", "recollection_requested"]);
 const LIMIT = 100;
 
@@ -25,7 +29,10 @@ async function load() {
   const events = await must<EventRow[]>(sb.from("custody_events").select("*").order("server_time", { ascending: false }).limit(LIMIT));
   const ids = [...new Set(events.map((e) => e.specimen_id))];
   const specs = ids.length ? await must<{ id: string; code: string }[]>(sb.from("specimens").select("id, code").in("id", ids)) : [];
-  return { events, codes: Object.fromEntries(specs.map((s) => [s.id, s.code])) as Record<string, string> };
+  // Refused attempts are kept apart from the custody record. Older databases without the log show none.
+  const ref = await sb.rpc("recent_refusals", { p_limit: LIMIT });
+  const refusals = (ref.error ? [] : (ref.data as Refusal[] | null) ?? []) as Refusal[];
+  return { events, refusals, codes: Object.fromEntries(specs.map((s) => [s.id, s.code])) as Record<string, string> };
 }
 
 function detail(e: EventRow) {
@@ -66,13 +73,44 @@ export default function ActivityLog() {
             type="button"
             onClick={() => setFilter(f.key)}
             aria-pressed={filter === f.key}
-            className={`min-h-10 rounded-full border px-4 text-sm ${filter === f.key ? "border-white/20 bg-white/15 text-white" : "border-white/10 bg-navy/60 text-soft"}`}
+            className={`min-h-11 rounded-full border px-4 text-sm ${filter === f.key ? "border-white/20 bg-white/15 text-white" : "border-white/10 bg-navy/60 text-soft"}`}
           >
             {f.label}
           </button>
         ))}
       </div>
 
+      {filter === "refused" ? (
+        <section className="chamfer glass mt-5 rounded-[24px] p-4 sm:p-6">
+          <p className="label-mono text-xs text-soft">Refused attempts, newest first ({data.refusals.length})</p>
+          {data.refusals.length === 0 ? (
+            <p className="mt-4 text-soft">No refused attempts yet.</p>
+          ) : (
+            <ul className="mt-4 divide-y divide-white/10">
+              {data.refusals.map((r) => (
+                <li key={r.id} className="flex items-start gap-3 py-3">
+                  <span className="mt-1">
+                    <StatusIcon tone="problem" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p>
+                      <span className="font-semibold">{r.specimen ?? "No specimen"}</span>{" "}
+                      <span className="text-rose">Refused: {ACTION(r.action)}</span>
+                    </p>
+                    <p className="text-sm text-soft">
+                      {r.who} <span className="capitalize">({r.role})</span> · {r.reason}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-right text-sm text-soft">
+                    <span className="block">{clock(r.at)}</span>
+                    <span className="block text-xs text-faint">{timeAgo(r.at)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : (
       <section className="chamfer glass mt-5 rounded-[24px] p-4 sm:p-6">
         <p className="label-mono text-xs text-soft">
           Showing {rows.length} of the latest {data.events.length} entries
@@ -113,6 +151,7 @@ export default function ActivityLog() {
           </ul>
         )}
       </section>
+      )}
     </div>
   );
 }

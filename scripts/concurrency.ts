@@ -21,7 +21,11 @@ async function signIn(role: string, email: string) {
 const rpc = (role: string, fn: string, args: Record<string, unknown>) => clients[role].rpc(fn, args) as unknown as Promise<Res>;
 const key = () => randomUUID();
 const ago = (m: number) => new Date(Date.now() - m * 60000).toISOString();
-const patient = () => "CC-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+// Every sample needs a confirmed patient, so each test creates a fictional one first.
+async function patient() {
+  const r = await rpc("nurse", "create_patient", { p_full_name: "Test patient", p_age: 40, p_sex: "female", p_village: "Testpur" });
+  return must(r, "create patient").code as string;
+}
 function must(r: Res, what: string) {
   if (r.error || r.data?.ok === false) throw new Error(`${what} failed: ${r.error?.message ?? r.data?.why}`);
   return r.data;
@@ -47,7 +51,7 @@ async function labId() {
 }
 
 async function freshAtLab(lab: string) {
-  const reg = must(await rpc("nurse", "register_specimen", { p_patient_code: patient(), p_test_type: "Malaria smear", p_collected_at: ago(30), p_lab_id: lab, p_idempotency_key: key() }), "register");
+  const reg = must(await rpc("nurse", "register_specimen", { p_patient_code: await patient(), p_test_type: "Malaria smear", p_collected_at: ago(30), p_lab_id: lab, p_idempotency_key: key() }), "register");
   const id = reg.specimen_id as string;
   must(await rpc("nurse", "record_handoff", { p_specimen: id, p_event: "dispatched", p_idempotency_key: key(), p_device_time: ago(20), p_temp_c: 5 }), "dispatch");
   must(await rpc("courier", "record_handoff", { p_specimen: id, p_event: "picked_up", p_idempotency_key: key(), p_device_time: ago(19), p_temp_c: 5 }), "pickup");
@@ -63,7 +67,7 @@ async function main() {
 
   // 1. Same specimen registered N times at once with different request ids.
   {
-    const p = patient();
+    const p = await patient();
     const at = ago(10);
     const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "Fasting blood sugar", p_collected_at: at, p_lab_id: lab, p_idempotency_key: key() })));
     const originals = rs.filter((r) => !r.error && !r.data.duplicate_of);
@@ -74,7 +78,7 @@ async function main() {
 
   // 2. Double tap: N requests with the same request id.
   {
-    const p = patient();
+    const p = await patient();
     const k = key();
     const at = ago(10);
     const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "TB sputum test", p_collected_at: at, p_lab_id: lab, p_idempotency_key: k })));
@@ -107,7 +111,7 @@ async function main() {
 
   // 5. Same handoff recorded N times at once: chain must not fork.
   {
-    const reg = must(await rpc("nurse", "register_specimen", { p_patient_code: patient(), p_test_type: "Dengue NS1", p_collected_at: ago(30), p_lab_id: lab, p_idempotency_key: key() }), "register");
+    const reg = must(await rpc("nurse", "register_specimen", { p_patient_code: await patient(), p_test_type: "Dengue NS1", p_collected_at: ago(30), p_lab_id: lab, p_idempotency_key: key() }), "register");
     const id = reg.specimen_id as string;
     const at = ago(3);
     const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "record_handoff", { p_specimen: id, p_event: "dispatched", p_idempotency_key: key(), p_device_time: at, p_temp_c: 5 })));

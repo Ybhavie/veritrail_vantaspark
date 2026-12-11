@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import TubeInfo from "@/components/specimen/TubeInfo";
+import { useProfiles } from "@/lib/profiles";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useProfile } from "@/components/app/ProfileContext";
@@ -30,6 +32,7 @@ export default function NewSpecimenForm() {
   const [collected, setCollected] = useState(localInputValue());
   const [volume, setVolume] = useState("3");
   const [lab, setLab] = useState("");
+  const { profiles } = useProfiles();
   const { run, busy, outcome, clear } = useAction("register_specimen");
 
   useEffect(() => {
@@ -119,6 +122,7 @@ export default function NewSpecimenForm() {
             ))}
           </select>
         </Field>
+        <TubeInfo profile={profiles?.[test]} volume={volume ? Number(volume) : null} />
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Collected at" htmlFor="collected">
             <input id="collected" type="datetime-local" required value={collected} onChange={(e) => setCollected(e.target.value)} className={inputClass} />

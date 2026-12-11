@@ -5,6 +5,8 @@ import { useProfile } from "@/components/app/ProfileContext";
 import DecisionPanel from "@/components/specimen/DecisionPanel";
 import HandoffForm from "@/components/specimen/HandoffForm";
 import ResultForm from "@/components/specimen/ResultForm";
+import TubeCheck from "@/components/specimen/TubeCheck";
+import { useProfiles } from "@/lib/profiles";
 import SpecimenCard from "@/components/specimen/SpecimenCard";
 import { SectionTitle } from "@/components/ui/Card";
 import { Empty, ErrorState, Loading } from "@/components/ui/States";
@@ -18,6 +20,7 @@ export default function LabList() {
   const profile = useProfile();
   const [tab, setTab] = useState<Tab>("incoming");
   const { data, error, loading, reload } = useLive(loadBoardWithHandoffs, LIVE_TABLES);
+  const { profiles } = useProfiles();
 
   if (loading && !data) return <Loading label="Loading incoming specimens" />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
@@ -57,8 +60,9 @@ export default function LabList() {
                   <p className="mt-4 text-sm text-soft">Waiting for the courier handover.</p>
                 )
               ) : null}
+              {tab === "decide" ? <TubeCheck specimenId={r.id} profile={profiles?.[r.test_type]} /> : null}
               {tab === "decide" ? <DecisionPanel specimenId={r.id} version={r.version} /> : null}
-              {tab === "result" ? <ResultForm specimenId={r.id} version={r.version} /> : null}
+              {tab === "result" ? <ResultForm specimenId={r.id} version={r.version} testType={r.test_type} profile={profiles?.[r.test_type]} /> : null}
             </SpecimenCard>
           ))
         )}

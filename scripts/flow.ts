@@ -41,30 +41,39 @@ async function main() {
   async function journey(tag: string) {
     const pat = must(await rpc("nurse", "create_patient", { p_full_name: `Flow ${tag}`, p_age: 30, p_sex: "male", p_village: "Testpur" }), "patient").code as string;
     const id = must(await rpc("nurse", "register_specimen", { p_patient_code: pat, p_test_type: "Haemoglobin", p_collected_at: ago(40), p_lab_id: lab, p_idempotency_key: key() }), "register").specimen_id as string;
-    must(await rpc("nurse", "record_handoff", { p_specimen: id, p_event: "dispatched", p_idempotency_key: key(), p_device_time: ago(30), p_temp_c: 5 }), "dispatch");
-    must(await rpc("courier", "record_handoff", { p_specimen: id, p_event: "picked_up", p_idempotency_key: key(), p_device_time: ago(29), p_temp_c: 5 }), "pickup");
-    must(await rpc("courier", "record_handoff", { p_specimen: id, p_event: "delivered", p_idempotency_key: key(), p_device_time: ago(10), p_temp_c: 5 }), "deliver");
-    must(await rpc("lab", "record_handoff", { p_specimen: id, p_event: "received", p_idempotency_key: key(), p_device_time: ago(9), p_temp_c: 5 }), "receive");
+    must(await rpc("nurse", "record_handoff", { p_specimen: id, p_event: "dispatched", p_idempotency_key: key(), p_temp_c: 5 }), "dispatch");
+    must(await rpc("courier", "record_handoff", { p_specimen: id, p_event: "picked_up", p_idempotency_key: key(), p_temp_c: 5 }), "pickup");
+    must(await rpc("courier", "record_handoff", { p_specimen: id, p_event: "delivered", p_idempotency_key: key(), p_temp_c: 5 }), "deliver");
+    must(await rpc("lab", "record_handoff", { p_specimen: id, p_event: "received", p_idempotency_key: key(), p_temp_c: 5 }), "receive");
     must(await rpc("lab", "lab_decision", { p_specimen: id, p_decision: "accepted", p_idempotency_key: key(), p_expected_version: await version(id) }), "accept");
     return { id, pat };
   }
 
   // 1. Normal path: result with the right patient code, gate passes, report authorised.
   const a = await journey("ok");
-  must(await rpc("lab", "record_result", { p_specimen: a.id, p_result: "Haemoglobin 12.1 g/dL", p_patient_code: a.pat, p_idempotency_key: key(), p_expected_version: await version(a.id) }), "result");
+  must(await rpc("lab", "record_result", { p_specimen: a.id, p_result: "", p_test_type: "Haemoglobin", p_values: { Haemoglobin: { value: "12.1", unit: "g/dL" } }, p_patient_code: a.pat, p_idempotency_key: key(), p_expected_version: await version(a.id) }), "result");
   const g1 = await gate(a.id);
-  check("Gate passes after a correct result", g1.ok, `${g1.checks.filter((x) => x.ok).length} of ${g1.checks.length} checks`);
+  check("Gate passes after a correct result", g1.ok, g1.ok ? `${g1.checks.length} checks` : `failed: ${g1.checks.filter((x) => !x.ok).map((x) => x.key).join(", ")}`);
   const auth = await rpc("supervisor", "authorise_report", { p_specimen: a.id, p_idempotency_key: key(), p_expected_version: await version(a.id) });
   check("Supervisor authorises the report", !auth.error, auth.error?.message ?? "authorised");
 
   // 2. Wrong patient on the tube: kept, alerted, and the gate refuses.
   const b = await journey("mismatch");
-  must(await rpc("lab", "record_result", { p_specimen: b.id, p_result: "Haemoglobin 9.0 g/dL", p_patient_code: "PID-999999", p_idempotency_key: key(), p_expected_version: await version(b.id) }), "result");
+  must(await rpc("lab", "record_result", { p_specimen: b.id, p_result: "", p_test_type: "Haemoglobin", p_values: { Haemoglobin: { value: "9.0", unit: "g/dL" } }, p_patient_code: "PID-999999", p_idempotency_key: key(), p_expected_version: await version(b.id) }), "result");
   const g2 = await gate(b.id);
   const pcheck = g2.checks.find((x) => x.key === "patient");
   check("Gate refuses a result naming another patient", !g2.ok && pcheck?.ok === false, pcheck ? "patient check failed" : "no patient check");
   const refused = await rpc("supervisor", "authorise_report", { p_specimen: b.id, p_idempotency_key: key(), p_expected_version: await version(b.id) });
   check("Authorise is refused for that sample", refused.error?.code === "VT423", refused.error?.message ?? "was accepted");
+
+  // 2b. Test profile rules: a missing value and the wrong test are refused; a wrong tube raises an alert.
+  const m = await journey("profile");
+  const miss = await rpc("lab", "record_result", { p_specimen: m.id, p_result: "", p_test_type: "Haemoglobin", p_values: {}, p_patient_code: m.pat, p_idempotency_key: key(), p_expected_version: await version(m.id) });
+  check("A result with a missing value is refused", miss.error?.code === "VT422", miss.error?.message ?? "was accepted");
+  const wrong = await rpc("lab", "record_result", { p_specimen: m.id, p_result: "", p_test_type: "Widal test", p_values: {}, p_patient_code: m.pat, p_idempotency_key: key(), p_expected_version: await version(m.id) });
+  check("A result for the wrong test is refused", wrong.error?.code === "VT422", wrong.error?.message ?? "was accepted");
+  const tube = must(await rpc("lab", "confirm_tube", { p_specimen: m.id, p_cap: "Red", p_tube: "Plain tube" }), "tube");
+  check("A wrong tube raises an alert", tube.ok === false, String(tube.message));
 
   // 3. Refusal log: the app records the refusal in a separate request; the supervisor can read it.
   if (refused.error) {

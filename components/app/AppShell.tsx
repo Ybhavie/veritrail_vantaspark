@@ -29,6 +29,7 @@ const NAV: Record<Role, NavLink[]> = {
     { href: "/home", label: "Home" },
     { href: "/supervisor", label: "Dashboard" },
     { href: "/reports", label: "Report gate" },
+    { href: "/audit", label: "Audit trail" },
     { href: "/specimens", label: "Specimens" },
     { href: "/recollections", label: "Recollections" },
     { href: "/conflict-lab", label: "Conflict lab" },

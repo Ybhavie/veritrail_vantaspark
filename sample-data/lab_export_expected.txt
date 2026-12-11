@@ -1,0 +1,9 @@
+Expected import results for lab_export.csv (one line per row)
+Row 1 VT-1001: already known. Matches existing events. No duplicate event.
+Row 2 vt-1003: code cleaned to VT-1003. Rejection "Too warm" confirmed.
+Row 3 VT1009: code cleaned to VT-1009. Received, still waiting for accept.
+Row 4 VT-1012: rejection "Leaking" matches the record. Fine.
+Row 5 VT-1012: claims "tested" after a rejection. Refused. Shown as a Problem and the report gate stays closed.
+Row 6 VT-1099: unknown specimen. Goes to the "needs a human" list.
+Row 7: missing code. Goes to the "needs a human" list.
+Row 8 VT-1006: received time cannot be read. Goes to the "needs a human" list.

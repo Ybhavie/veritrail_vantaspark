@@ -7,8 +7,8 @@ import { writeFileSync } from "node:fs";
 // Some networks stall on IPv6, so try IPv4 first.
 setDefaultResultOrder("ipv4first");
 
-const from = { code: "C-PER", name: "Pernem Rural Health Centre", lat: 15.7213, lng: 73.7972 };
-const to = { code: "L-PAN", name: "Panaji Regional Diagnostic Lab", lat: 15.4909, lng: 73.8278 };
+const from = { code: "CEN-PERNEM", name: "Pernem Rural Health Centre", lat: 15.7186, lng: 73.7975 };
+const to = { code: "LAB-PANAJI", name: "Panaji Regional Diagnostic Lab", lat: 15.4989, lng: 73.8278 };
 
 async function main() {
   const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;

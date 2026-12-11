@@ -1,0 +1,9 @@
+specimen_code,received_at,status,reason,result,result_time
+VT-1001,11/12/2026 07:05,accepted,,Hb 11.8 g/dL,11/12/2026 08:00
+vt-1003,11/12/2026 08:35,Rejected,too warm,,
+VT1009,11-12-2026 11:40,received,,,
+VT-1012,2026-12-11 07:55,REJECTED,Leaking,,
+VT-1012,2026-12-11 10:40,tested,,Widal 1:160,2026-12-11 10:40
+VT-1099,11/12/2026 09:00,accepted,,Hb 12.4 g/dL,11/12/2026 09:50
+,11/12/2026 09:10,accepted,,,
+VT-1006,not recorded,received,,,

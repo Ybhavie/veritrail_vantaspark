@@ -1,0 +1,20 @@
+VeriTrail intake samples: SMS and message formats
+All numbers and codes are fictional. Each line is one text message. The expected result says what the parser should do.
+Format: MESSAGE  ->  EXPECTED
+
+VT1008 DISPATCH 14:05 4C  ->  Accepted as a dispatch for VT-1008, 14:05, 4 C. Marked "needs confirmation" until the courier confirms.
+vt-1008 dispatched 2pm temp 4  ->  Same dispatch, different style. Accepted.
+VT 1008 dispatch 11/12/2026 14.05 4.5C  ->  Same dispatch, date and dot time. Accepted.
+VT1008 PICKUP 14:20 5C  ->  Accepted as courier pickup. With the dispatch, the first handoff becomes confirmed.
+VT1009 RECD 16:40 6C ok  ->  Accepted as lab receipt.
+VT1009 reject too warm  ->  Accepted as rejection, reason chip "Too warm".
+VT1009 REJECT LEAKING  ->  Accepted as rejection, reason chip "Leaking".
+VT1008 DISPATCH 14:05 4C  ->  Exact repeat of an earlier message. Ignored as a repeat, no second event.
+VT1006 RECD 09:10 5C  ->  Lab receipt arrives before any delivery record. Stored as "waiting for an earlier step".
+VT1004 RECD 08:00 5C  ->  Received time is earlier than the dispatch time. Stored and flagged as a Conflict for the supervisor.
+VT1008 DISPATCH 14:05 19C  ->  Temperature outside 2 to 8 C. Accepted, but a temperature alert is raised.
+dispatch sample 1042 abt 2 pm  ->  Cannot be read. Goes to the "needs a human" list. Nothing is guessed.
+VT9999 DISPATCH 14:05 4C  ->  Unknown specimen code. Goes to the "needs a human" list.
+VT1008 DISPATCH  ->  No time or temperature. Goes to the "needs a human" list with the message "Time is missing".
+VT1008 DISPATCH 25:70 4C  ->  Time is not valid. Goes to the "needs a human" list.
+vt1008 Dispatch 14:05 4c  ->  Mixed capital letters. Accepted.

@@ -4,14 +4,14 @@ export const ROLE_INFO: Record<Role, { email: string; title: string; person: str
   nurse: {
     email: "nurse@veritrail.demo",
     title: "Nurse",
-    person: "Asha Naik",
+    person: "Anita Naik",
     place: "Pernem Rural Health Centre",
     does: "Register samples, print labels, send them and collect again when asked.",
   },
   courier: {
     email: "courier@veritrail.demo",
     title: "Courier",
-    person: "Rohan Gaonkar",
+    person: "Rohan Gawas",
     place: "North and South Goa routes",
     does: "Pick up and hand over samples, record cool box temperature, share location.",
   },
@@ -25,7 +25,7 @@ export const ROLE_INFO: Record<Role, { email: string; title: string; person: str
   supervisor: {
     email: "supervisor@veritrail.demo",
     title: "Supervisor",
-    person: "Dr. Vivek Shet",
+    person: "Dr Suresh Prabhu",
     place: "District health office",
     does: "Review journeys, settle conflicts, reassign and sign off reports.",
   },

@@ -1,0 +1,526 @@
+{
+  "note": "All data is fictional. Times are minutes before the moment the seed runs, so the demo always looks live. No real patient data.",
+  "settings": {
+    "handoff_time_limit_minutes": 120,
+    "demo_time_limit_minutes": 2,
+    "temp_min_c": 2,
+    "temp_max_c": 8
+  },
+  "facilities": [
+    {
+      "id": "CEN-PERNEM",
+      "kind": "centre",
+      "name": "Pernem Rural Health Centre",
+      "lat": 15.7186,
+      "lng": 73.7975
+    },
+    {
+      "id": "CEN-SATTARI",
+      "kind": "centre",
+      "name": "Valpoi Primary Health Centre",
+      "lat": 15.532,
+      "lng": 74.138
+    },
+    {
+      "id": "CEN-CANACONA",
+      "kind": "centre",
+      "name": "Canacona Community Clinic",
+      "lat": 15.0105,
+      "lng": 74.048
+    },
+    {
+      "id": "LAB-PANAJI",
+      "kind": "lab",
+      "name": "Panaji Regional Diagnostic Lab",
+      "lat": 15.4989,
+      "lng": 73.8278
+    },
+    {
+      "id": "LAB-MARGAO",
+      "kind": "lab",
+      "name": "Margao District Lab",
+      "lat": 15.275,
+      "lng": 73.958
+    }
+  ],
+  "demo_users_note": "Passwords are set from environment variables in the seed script, never stored here.",
+  "demo_users": [
+    {
+      "role": "nurse",
+      "email": "nurse@veritrail.demo",
+      "name": "Anita Naik",
+      "facility": "CEN-PERNEM"
+    },
+    {
+      "role": "courier",
+      "email": "courier@veritrail.demo",
+      "name": "Rohan Gawas",
+      "facility": null
+    },
+    {
+      "role": "lab",
+      "email": "lab@veritrail.demo",
+      "name": "Meera Kamat",
+      "facility": "LAB-PANAJI"
+    },
+    {
+      "role": "supervisor",
+      "email": "supervisor@veritrail.demo",
+      "name": "Dr Suresh Prabhu",
+      "facility": null
+    }
+  ],
+  "specimens": [
+    {
+      "code": "VT-1001",
+      "patient_code": "PT-2041",
+      "test_type": "Complete blood count",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Clean verified journey, report authorised",
+      "expected_status": "Verified",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 420
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 400,
+          "temp_c": 4.2
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 395,
+          "temp_c": 4.5
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 300,
+          "temp_c": 5.1
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 295,
+          "temp_c": 5.3
+        },
+        {
+          "type": "ACCEPTED",
+          "by": "lab",
+          "minutes_ago": 290
+        },
+        {
+          "type": "RESULT_RECORDED",
+          "by": "lab",
+          "minutes_ago": 240,
+          "note": "Haemoglobin 11.8 g/dL"
+        },
+        {
+          "type": "REPORT_AUTHORISED",
+          "by": "supervisor",
+          "minutes_ago": 200
+        }
+      ]
+    },
+    {
+      "code": "VT-1002",
+      "patient_code": "PT-2042",
+      "test_type": "Malaria smear",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Dispatched but courier never confirmed pickup, courier silent",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 190
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 170,
+          "temp_c": 4.0
+        }
+      ],
+      "alert": "Handoff unconfirmed for 170 minutes (limit 120). Courier last seen 55 minutes ago.",
+      "courier_last_seen_minutes_ago": 55,
+      "courier_last_seen": [
+        15.65,
+        73.8
+      ]
+    },
+    {
+      "code": "VT-1003",
+      "patient_code": "PT-2043",
+      "test_type": "Fasting blood sugar",
+      "origin": "CEN-CANACONA",
+      "lab": "LAB-MARGAO",
+      "scenario": "Arrived too warm, lab rejected, recollection requested",
+      "expected_status": "Problem",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 330
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 310,
+          "temp_c": 4.8
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 305,
+          "temp_c": 5.0
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 210,
+          "temp_c": 10.6
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 205,
+          "temp_c": 10.9
+        },
+        {
+          "type": "REJECTED",
+          "by": "lab",
+          "minutes_ago": 200,
+          "reason": "Too warm"
+        }
+      ],
+      "recollection_spec": "VT-1010"
+    },
+    {
+      "code": "VT-1004",
+      "patient_code": "PT-2044",
+      "test_type": "HIV screening",
+      "origin": "CEN-SATTARI",
+      "lab": "LAB-PANAJI",
+      "scenario": "Contradictory timestamps: lab received before centre dispatched",
+      "expected_status": "Conflict",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 260
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 240,
+          "temp_c": 4.1
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 235,
+          "temp_c": 4.4
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 150,
+          "temp_c": 5.2
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 148,
+          "temp_c": 5.4,
+          "device_minutes_ago": 255,
+          "note": "Lab device clock was wrong. Device time is earlier than dispatch time."
+        }
+      ],
+      "alert": "Conflict: lab received time (255 min ago) is earlier than centre dispatch time (240 min ago). Supervisor must choose."
+    },
+    {
+      "code": "VT-1005",
+      "patient_code": "PT-3310",
+      "test_type": "Complete blood count",
+      "origin": "CEN-CANACONA",
+      "lab": "LAB-MARGAO",
+      "scenario": "Same specimen recorded a second time at another centre",
+      "expected_status": "Problem",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 90
+        }
+      ],
+      "duplicate_of": "VT-1006",
+      "alert": "Possible duplicate of VT-1006 (same patient, same test, within 2 hours)."
+    },
+    {
+      "code": "VT-1006",
+      "patient_code": "PT-3310",
+      "test_type": "Complete blood count",
+      "origin": "CEN-SATTARI",
+      "lab": "LAB-PANAJI",
+      "scenario": "Original of the duplicate, on its way",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 110
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 95,
+          "temp_c": 4.6
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 90,
+          "temp_c": 4.8
+        }
+      ]
+    },
+    {
+      "code": "VT-1007",
+      "patient_code": "PT-2047",
+      "test_type": "Widal test",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Temperature breach at pickup, still in transit",
+      "expected_status": "Problem",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 80
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 70,
+          "temp_c": 4.5
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 65,
+          "temp_c": 9.4
+        }
+      ],
+      "alert": "Temperature 9.4 C at pickup is above the 8 C limit."
+    },
+    {
+      "code": "VT-1008",
+      "patient_code": "PT-2048",
+      "test_type": "TB sputum test",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-PANAJI",
+      "scenario": "Healthy trip in progress, shown live on the map",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 50
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 40,
+          "temp_c": 5.0
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 35,
+          "temp_c": 5.2
+        }
+      ],
+      "map_demo_route": [
+        [
+          15.7186,
+          73.7975
+        ],
+        [
+          15.66,
+          73.803
+        ],
+        [
+          15.5937,
+          73.8081
+        ],
+        [
+          15.54,
+          73.816
+        ],
+        [
+          15.503,
+          73.825
+        ],
+        [
+          15.4989,
+          73.8278
+        ]
+      ]
+    },
+    {
+      "code": "VT-1009",
+      "patient_code": "PT-2049",
+      "test_type": "Complete blood count",
+      "origin": "CEN-SATTARI",
+      "lab": "LAB-PANAJI",
+      "scenario": "Delivered and received, lab has not accepted yet",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 150
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 135,
+          "temp_c": 4.4
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 130,
+          "temp_c": 4.6
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 25,
+          "temp_c": 5.5
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 20,
+          "temp_c": 6.1
+        }
+      ]
+    },
+    {
+      "code": "VT-1010",
+      "patient_code": "PT-2043",
+      "test_type": "Fasting blood sugar",
+      "origin": "CEN-CANACONA",
+      "lab": "LAB-MARGAO",
+      "scenario": "Recollection of VT-1003, just registered",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 30
+        }
+      ],
+      "linked_to": "VT-1003"
+    },
+    {
+      "code": "VT-1011",
+      "patient_code": "PT-2051",
+      "test_type": "Haemoglobin",
+      "origin": "CEN-PERNEM",
+      "lab": "LAB-MARGAO",
+      "scenario": "Lab receipt arrived before the courier delivery record synced",
+      "expected_status": "Waiting",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 200
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 180,
+          "temp_c": 4.3
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 175,
+          "temp_c": 4.5
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 95,
+          "temp_c": 5.0,
+          "state": "waiting",
+          "note": "Courier delivery record has not synced yet"
+        }
+      ],
+      "alert": "Waiting for an earlier step: courier delivery record is missing."
+    },
+    {
+      "code": "VT-1012",
+      "patient_code": "PT-2052",
+      "test_type": "Widal test",
+      "origin": "CEN-CANACONA",
+      "lab": "LAB-MARGAO",
+      "scenario": "Rejected as leaking, but a stale offline record says tested",
+      "expected_status": "Problem",
+      "events": [
+        {
+          "type": "REGISTERED",
+          "by": "nurse",
+          "minutes_ago": 400
+        },
+        {
+          "type": "DISPATCHED",
+          "by": "nurse",
+          "minutes_ago": 380,
+          "temp_c": 4.2
+        },
+        {
+          "type": "PICKED_UP",
+          "by": "courier",
+          "minutes_ago": 375,
+          "temp_c": 4.4
+        },
+        {
+          "type": "DELIVERED",
+          "by": "courier",
+          "minutes_ago": 270,
+          "temp_c": 5.0
+        },
+        {
+          "type": "RECEIVED",
+          "by": "lab",
+          "minutes_ago": 265,
+          "temp_c": 5.1
+        },
+        {
+          "type": "REJECTED",
+          "by": "lab",
+          "minutes_ago": 260,
+          "reason": "Leaking"
+        },
+        {
+          "type": "RESULT_RECORDED",
+          "by": "lab",
+          "minutes_ago": 120,
+          "state": "blocked",
+          "note": "Late offline record from the lab sheet claims a result. The sample was rejected, so the gate refuses it."
+        }
+      ],
+      "alert": "Report cannot be authorised: specimen was rejected (Leaking)."
+    }
+  ]
+}

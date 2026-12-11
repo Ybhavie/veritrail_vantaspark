@@ -181,8 +181,8 @@ export default function Landing() {
 
 function HeroStack() {
   const cards = [
-    { code: "VT-1005", status: "problem" as const, label: "Problem", line: "Lab receipt time is earlier than the courier handover.", step: "Supervisor deciding" },
-    { code: "VT-1009", status: "waiting" as const, label: "Waiting", line: "With the courier. Waiting for delivery to the lab.", step: "Last seen 1 min ago" },
+    { code: "VT-1004", status: "problem" as const, label: "Conflict", line: "Lab receipt time is earlier than the centre dispatch.", step: "Supervisor deciding" },
+    { code: "VT-1008", status: "waiting" as const, label: "Waiting", line: "With the courier. Waiting for delivery to the lab.", step: "Last seen 1 min ago" },
     { code: "VT-1001", status: "verified" as const, label: "Verified", line: "Every handoff confirmed by both sides. Report authorised.", step: "8 of 8 checks passed" },
   ];
   return (

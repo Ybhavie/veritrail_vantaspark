@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
@@ -10,9 +11,12 @@ export function need(name: string): string {
   return v;
 }
 
-export const DEMO_USERS = [
-  { role: "nurse", email: "nurse@veritrail.demo", name: "Asha Naik", facility: "C-PER" },
-  { role: "courier", email: "courier@veritrail.demo", name: "Rohan Gaonkar", facility: null },
-  { role: "lab", email: "lab@veritrail.demo", name: "Meera Kamat", facility: "L-PAN" },
-  { role: "supervisor", email: "supervisor@veritrail.demo", name: "Dr. Vivek Shet", facility: null },
-] as const;
+// The demo file is the source of truth for facilities, users and specimens.
+export type DemoData = {
+  settings: Record<string, number>;
+  facilities: { id: string; kind: "centre" | "lab"; name: string; lat: number; lng: number }[];
+  demo_users: { role: "nurse" | "courier" | "lab" | "supervisor"; email: string; name: string; facility: string | null }[];
+  specimens: { code: string; expected_status: string; [key: string]: unknown }[];
+};
+export const DEMO_DATA: DemoData = JSON.parse(readFileSync("sample-data/veritrail_sample_data.json", "utf8"));
+export const DEMO_USERS = DEMO_DATA.demo_users;

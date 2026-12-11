@@ -42,7 +42,7 @@ function record(test: string, rs: Res[], accepted: number, expected: string, pas
 }
 
 async function labId() {
-  const { data } = await clients.supervisor.from("facilities").select("id").eq("code", "L-PAN").single();
+  const { data } = await clients.supervisor.from("facilities").select("id").eq("code", "LAB-PANAJI").single();
   return data!.id as string;
 }
 

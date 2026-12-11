@@ -56,7 +56,18 @@ export type EventState = { event_id: string; state: "applied" | "waiting" | "dis
 
 export type Facility = { id: string; code: string; name: string; kind: "centre" | "lab"; town: string; lat: number; lng: number };
 
-export const TESTS = ["Malaria smear", "TB sputum", "Complete blood count", "Blood glucose", "HIV screening", "Dengue NS1"] as const;
+export const TESTS = [
+  "Complete blood count",
+  "Malaria smear",
+  "Fasting blood sugar",
+  "HIV screening",
+  "Widal test",
+  "TB sputum test",
+  "Haemoglobin",
+  "Blood glucose",
+  "Dengue NS1",
+  "TB sputum",
+] as const;
 
 export const EVENT_LABEL: Record<string, string> = {
   registered: "Registered at centre",

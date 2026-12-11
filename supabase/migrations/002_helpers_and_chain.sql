@@ -3,11 +3,11 @@
 insert into public.settings (id) values (1) on conflict (id) do nothing;
 
 insert into public.facilities (code, name, kind, town, lat, lng) values
-  ('C-PER', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7213, 73.7972),
-  ('C-VAL', 'Valpoi Community Health Centre', 'centre', 'Valpoi', 15.5326, 74.1363),
-  ('C-CAN', 'Canacona Coast Health Centre', 'centre', 'Chaudi', 15.0087, 74.0466),
-  ('L-PAN', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4909, 73.8278),
-  ('L-MAR', 'Margao Regional Laboratory', 'lab', 'Margao', 15.2832, 73.9862)
+  ('CEN-PERNEM', 'Pernem Rural Health Centre', 'centre', 'Pernem', 15.7186, 73.7975),
+  ('CEN-SATTARI', 'Valpoi Primary Health Centre', 'centre', 'Valpoi', 15.532, 74.138),
+  ('CEN-CANACONA', 'Canacona Community Clinic', 'centre', 'Canacona', 15.0105, 74.048),
+  ('LAB-PANAJI', 'Panaji Regional Diagnostic Lab', 'lab', 'Panaji', 15.4989, 73.8278),
+  ('LAB-MARGAO', 'Margao District Lab', 'lab', 'Margao', 15.275, 73.958)
 on conflict (code) do nothing;
 
 -- Allowed stage changes, written out explicitly.

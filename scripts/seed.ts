@@ -1,6 +1,6 @@
-// Creates the four fictional demo accounts and loads the demo specimens.
+// Loads sample-data/veritrail_sample_data.json: facilities, the four fictional demo accounts and the specimens.
 import { createClient } from "@supabase/supabase-js";
-import { need, DEMO_USERS } from "./env";
+import { need, DEMO_DATA, DEMO_USERS } from "./env";
 
 const url = need("NEXT_PUBLIC_SUPABASE_URL");
 const service = need("SUPABASE_SERVICE_ROLE_KEY");
@@ -8,6 +8,11 @@ const password = need("DEMO_PASSWORD");
 const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
 
 async function main() {
+  const { error: ue } = await admin.from("facilities").upsert(
+    DEMO_DATA.facilities.map((f) => ({ code: f.id, name: f.name, kind: f.kind, town: f.name.split(" ")[0], lat: f.lat, lng: f.lng })),
+    { onConflict: "code" }
+  );
+  if (ue) throw new Error("Could not save facilities. Did you run the latest migration? " + ue.message);
   const { data: facilities, error: fe } = await admin.from("facilities").select("id, code");
   if (fe) throw new Error("Could not read facilities. Did you run supabase/schema.sql? " + fe.message);
   const list = await admin.auth.admin.listUsers({ perPage: 200 });
@@ -27,6 +32,8 @@ async function main() {
     if (error) throw error;
     console.log(`Account ready: ${u.role}`);
   }
+  const { error: de } = await admin.from("demo_seed").upsert({ id: 1, data: DEMO_DATA, updated_at: new Date().toISOString() });
+  if (de) throw new Error("Could not store the demo file. Run supabase/migrations/009_match_sample_data.sql first. " + de.message);
   const { data, error } = await admin.rpc("reset_demo");
   if (error) throw error;
   console.log(data.message, `(${data.specimens} specimens)`);

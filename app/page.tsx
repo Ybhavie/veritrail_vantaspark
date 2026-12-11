@@ -48,7 +48,7 @@ export default function Landing() {
         {/* Hero */}
         <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:pt-20 xl:grid-cols-[1.15fr_1fr]">
           <div>
-            <LabelPill>Diagnostic sample integrity</LabelPill>
+            <LabelPill mark>Diagnostic sample integrity</LabelPill>
             <h1 className="mt-6 font-display text-[2.6rem] font-bold leading-[1.02] sm:text-6xl lg:text-7xl">
               Every specimen. Every handoff. <span className="text-gradient">Verified.</span>
             </h1>

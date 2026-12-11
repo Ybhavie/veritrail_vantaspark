@@ -1,4 +1,8 @@
-# VeriTrail
+<p align="center">
+  <img src="public/brand/veritrail-mark.svg" alt="VeriTrail" height="72">
+</p>
+
+<h1 align="center">VeriTrail</h1>
 
 VeriTrail follows every diagnostic specimen from a village health centre to a laboratory. Each handoff is confirmed by both sides, late or conflicting records are flagged for a supervisor, and a rejected or unverified specimen can never receive an authorised report.
 

@@ -4,23 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useOnline } from "./States";
+import BrandMark from "./BrandMark";
 
 export type NavLink = { href: string; label: string };
 
 export function Logo() {
   return (
-    <Link href="/" className="flex min-h-11 items-center gap-2 font-display text-lg font-bold" aria-label="VeriTrail home">
-      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden>
-        <defs>
-          <linearGradient id="lg" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0" stopColor="#ed249d" />
-            <stop offset="1" stopColor="#9039e5" />
-          </linearGradient>
-        </defs>
-        <path d="M6 4h20l-10 24z" fill="url(#lg)" />
-        <circle cx="16" cy="12" r="3.2" fill="#150f29" />
-      </svg>
-      VeriTrail
+    <Link href="/" className="flex min-h-11 items-center gap-2 font-display text-lg font-bold">
+      <BrandMark height={28} />
+      <span aria-hidden>VeriTrail</span>
     </Link>
   );
 }

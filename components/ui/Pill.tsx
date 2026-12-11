@@ -1,9 +1,10 @@
+import BrandMark from "./BrandMark";
 import type { ReactNode } from "react";
 
-export function LabelPill({ children }: { children: ReactNode }) {
+export function LabelPill({ children, mark = false }: { children: ReactNode; mark?: boolean }) {
   return (
     <span className="label-mono glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-soft">
-      <span className="h-1.5 w-1.5 rounded-full bg-pink" />
+      {mark ? <BrandMark height={16} decorative /> : <span className="h-1.5 w-1.5 rounded-full bg-pink" />}
       {children}
     </span>
   );

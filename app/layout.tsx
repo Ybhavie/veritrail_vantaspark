@@ -8,9 +8,11 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "VeriTrail | Every specimen, every handoff, verified",
+  title: { default: "VeriTrail | Every specimen, every handoff, verified", template: "%s" },
   description:
     "VeriTrail follows each diagnostic specimen from a village health centre to the laboratory, with both sides confirming every handoff.",
+  applicationName: "VeriTrail",
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {

@@ -13,7 +13,8 @@
     "build:route": "tsx scripts/build-route.ts",
     "test:seed": "tsx scripts/check-seed.ts",
     "test:contrast": "tsx scripts/contrast.ts",
-    "test:flow": "tsx scripts/flow.ts"
+    "test:flow": "tsx scripts/flow.ts",
+    "seed:volume": "tsx scripts/seed-volume.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

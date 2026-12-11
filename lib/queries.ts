@@ -4,7 +4,7 @@ import { supabaseBrowser } from "./supabase/client";
 import { must } from "./live";
 import type { SpecimenRow } from "./types";
 
-export type Handoff = { specimen_id: string; leg: "centre_to_courier" | "courier_to_lab"; sender_event_id: string | null; receiver_event_id: string | null; confirmed: boolean };
+export type Handoff = { specimen_id: string; leg: "centre_to_courier" | "courier_to_lab"; sender_event_id: string | null; receiver_event_id: string | null; confirmed: boolean; confirmed_at?: string | null };
 
 export async function loadBoard(): Promise<SpecimenRow[]> {
   return must(supabaseBrowser().from("specimen_board").select("*").order("created_at", { ascending: false }));

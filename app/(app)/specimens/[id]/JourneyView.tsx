@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/Button";
 import { useState } from "react";
 import { useProfile } from "@/components/app/ProfileContext";
 import ResultBanner from "@/components/app/ResultBanner";
@@ -61,7 +63,7 @@ async function load(id: string) {
     sb.rpc("specimen_patient", { p_specimen: id }),
   ]);
   const ids = [...new Set(events.map((e) => e.actor_id).filter(Boolean))] as string[];
-  const people = ids.length ? await must<{ id: string; full_name: string }[]>(sb.from("profiles").select("id, full_name").in("id", ids)) : [];
+  const people = ids.length ? await must<{ id: string; full_name: string; staff_id: string | null }[]>(sb.from("profiles").select("id, full_name, staff_id").in("id", ids)) : [];
   return {
     row: rows[0] ?? null,
     events,
@@ -70,7 +72,7 @@ async function load(id: string) {
     gate: (gate.data as Gate | null) ?? null,
     // What this role may see of the patient. Never the phone number.
     patient: (patient.data as Patient | null) ?? null,
-    names: Object.fromEntries(people.map((p) => [p.id, p.full_name])),
+    names: Object.fromEntries(people.map((p) => [p.id, p.staff_id ? `${p.full_name}, ${p.staff_id}` : p.full_name])),
   };
 }
 
@@ -113,6 +115,13 @@ function Tick({ ok }: { ok: boolean }) {
   );
 }
 
+function skew(device: string, server: string) {
+  const s = Math.round((new Date(server).getTime() - new Date(device).getTime()) / 1000);
+  const a = Math.abs(s);
+  const t = a < 60 ? `${a} s` : a < 3600 ? `${Math.round(a / 60)} min` : `${Math.round(a / 360) / 10} h`;
+  return s < 0 ? `device clock ${t} ahead` : t;
+}
+
 function Detail({ e, row, names }: { e: EventRow; row: SpecimenRow; names: Record<string, string> }) {
   const p = e.payload as { temp_c?: number; note?: string; reason_label?: string; result?: string };
   const atLab = ["received", "accepted", "rejected", "result_recorded"].includes(e.event_type);
@@ -142,9 +151,9 @@ function Detail({ e, row, names }: { e: EventRow; row: SpecimenRow; names: Recor
         .
       </p>
       {extra ? <p className="mt-2 text-sm text-soft">{extra}</p> : null}
-      {e.device_time !== e.server_time && Math.abs(new Date(e.device_time).getTime() - new Date(e.server_time).getTime()) > 120000 ? (
-        <p className="label-mono mt-2 text-xs text-faint">Synced at {time(e.server_time)}</p>
-      ) : null}
+      <p className="label-mono mt-2 text-xs text-faint">
+        Device time {time(e.device_time)} · Server time {time(e.server_time)} · Sync delay {skew(e.device_time, e.server_time)}
+      </p>
     </div>
   );
 }
@@ -254,6 +263,7 @@ export default function JourneyView({ id }: { id: string }) {
         </div>
         {isSupervisor && !authorised && !blocked ? <AuthoriseButton enabled busy={busy} onClick={authorise} className="w-full sm:w-auto" /> : null}
         {authorised ? <StatusPill tone="verified">Report authorised</StatusPill> : null}
+        <Link href={`/specimens/${row.id}/report`} className={buttonClass("glass", "w-full sm:w-auto")}>Audit report</Link>
       </header>
       <div className="mt-3">
         <ResultBanner outcome={outcome} onClose={clear} />

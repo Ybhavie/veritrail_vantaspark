@@ -13,6 +13,7 @@ import { clock, type SpecimenRow } from "@/lib/types";
 export default function LabelView({ id }: { id: string }) {
   const { profiles } = useProfiles();
   const [row, setRow] = useState<SpecimenRow | null>(null);
+  const [collector, setCollector] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,7 +26,13 @@ export default function LabelView({ id }: { id: string }) {
           return;
         }
         setRow(r);
-        const url = `${window.location.origin}/specimens/${r.id}`;
+        const reg = await supabaseBrowser().from("custody_events").select("actor_id").eq("specimen_id", r.id).eq("event_type", "registered").limit(1).maybeSingle();
+        if (reg.data?.actor_id) {
+          const who = await supabaseBrowser().from("profiles").select("full_name, staff_id").eq("id", reg.data.actor_id).maybeSingle();
+          if (who.data) setCollector(who.data.staff_id ? `${who.data.full_name}, ${who.data.staff_id}` : who.data.full_name);
+        }
+        const { data: token } = await supabaseBrowser().rpc("specimen_verify_token", { p_specimen: r.id });
+        const url = token ? `${window.location.origin}/verify/${token}` : `${window.location.origin}/specimens/${r.id}`;
         setQr(await QRCode.toDataURL(url, { margin: 1, width: 360, errorCorrectionLevel: "M", color: { dark: "#000000", light: "#ffffff" } }));
       } catch (e) {
         setError(e instanceof Error ? e.message : "Could not load the label.");
@@ -57,6 +64,7 @@ export default function LabelView({ id }: { id: string }) {
             <p className="mt-1 text-sm font-semibold">{row.test_type}</p>
             {tp ? <p className="text-sm font-semibold">{tp.cap_colour} cap, {tp.tube_type}</p> : null}
             <p className="text-sm">Patient {row.patient_code}</p>
+            {collector ? <p className="text-sm">Collected by {collector}</p> : null}
             <p className="mt-2 text-xs">Collected {clock(row.collected_at)}</p>
             <p className="text-xs">{row.origin_name}</p>
             <p className="text-xs">To {row.lab_name}</p>

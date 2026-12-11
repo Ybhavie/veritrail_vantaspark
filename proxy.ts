@@ -2,11 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const PUBLIC = ["/", "/login"];
+const PUBLIC_PREFIX = ["/verify/"];
 
 export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC.includes(path) || path.startsWith("/api/") || path.startsWith("/label/");
+  const isPublic = PUBLIC.includes(path) || path.startsWith("/api/") || path.startsWith("/label/") || PUBLIC_PREFIX.some((p) => path.startsWith(p));
   if (!user && !isPublic) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";

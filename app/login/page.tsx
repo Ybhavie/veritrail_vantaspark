@@ -8,7 +8,8 @@ export const metadata = { title: "Sign in | VeriTrail" };
 
 export default function LoginPage() {
   const enabled = demoLoginEnabled();
-  const choices = { nurse: facilityChoices("nurse"), lab: facilityChoices("lab") };
+  // Nurses are tied to one centre, so the nurse card signs in with one tap.
+  const choices = { lab: facilityChoices("lab"), courier: facilityChoices("courier") };
   return (
     <>
       <Navbar

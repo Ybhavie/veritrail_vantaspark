@@ -26,6 +26,34 @@ Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres, Auth, Realti
 
 All patients, facilities and people in the demo data are fictional.
 
+## Test results
+
+From `npm run test:flow` against the live demo database on 2026-12-12: 19 of 19 checks passed. Each run uses fresh samples.
+
+| Check | Result |
+|---|---|
+| Supervisor authorises the report | Pass |
+| Gate refuses a result naming another patient | Pass |
+| Authorise is refused for that sample | Pass |
+| A result with a missing value is refused | Pass |
+| A result for the wrong test is refused | Pass |
+| A wrong tube raises an alert | Pass |
+| Refusal leaves a row in the activity log | Pass |
+| A stale update is refused | Pass |
+| Same name search lists two separate patients | Pass |
+| Same name samples keep their own patient and test in the nurse list | Pass |
+| Journey header shows each sample's own patient | Pass |
+| One bundle scan moves every tube | Pass |
+| A relay waits until both couriers confirm | Pass |
+| A missing tube raises an alert | Pass |
+| Rejection creates a recollection request and a patient message | Pass |
+| Reassignment keeps the chain intact | Pass |
+| An open alert blocks the report until resolved with a reason | Pass |
+| Gate passes after a correct result | Pass |
+| VT-1015 still passes the report gate | Pass |
+
+Tamper evidence: every custody entry is chained to the one before it, so an edit to history is detectable. Tamper evident, not tamper proof.
+
 ## License
 
 MIT, see LICENSE.

@@ -377,3 +377,11 @@ body {
   min-height: 48px;
   font-size: 1rem;
 }
+
+@media print {
+  header, nav, footer, .no-print { display: none !important; }
+  .audit-report { box-shadow: none; padding: 0; }
+  .audit-report header { display: flex !important; }
+  .audit-report table { page-break-inside: auto; }
+  .audit-report tr { page-break-inside: avoid; }
+}

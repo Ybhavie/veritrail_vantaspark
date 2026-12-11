@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { SectionTitle } from "@/components/ui/Card";
 import { ErrorState, Loading } from "@/components/ui/States";
+import LocationSender from "@/components/map/LocationSender";
+import { useProfile } from "@/components/app/ProfileContext";
 import type { MapFacility, TripInfo } from "@/components/map/LiveMap";
 import { useLive, must } from "@/lib/live";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -46,7 +48,9 @@ async function load(): Promise<{ facilities: MapFacility[]; trip: TripInfo | nul
 }
 
 export default function TripView() {
+  const profile = useProfile();
   const { data, error, loading, reload } = useLive(load, ["facilities", "trips"]);
+  const sharing = profile.role === "courier" && !!data?.trip && !data.trip.simulated;
   return (
     <div>
       <SectionTitle eyebrow="Courier workspace" title="Live trip map">
@@ -59,6 +63,7 @@ export default function TripView() {
       ) : (
         <LiveMap facilities={data?.facilities ?? []} trip={data?.trip ?? null} />
       )}
+      {sharing ? <LocationSender /> : null}
     </div>
   );
 }

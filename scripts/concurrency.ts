@@ -65,7 +65,7 @@ async function main() {
   {
     const p = patient();
     const at = ago(10);
-    const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "Blood glucose", p_collected_at: at, p_lab_id: lab, p_idempotency_key: key() })));
+    const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "Fasting blood sugar", p_collected_at: at, p_lab_id: lab, p_idempotency_key: key() })));
     const originals = rs.filter((r) => !r.error && !r.data.duplicate_of);
     const dups = rs.filter((r) => !r.error && r.data.duplicate_of);
     const linkedOk = originals.length === 1 && dups.every((r) => r.data.duplicate_of === originals[0].data.specimen_id);
@@ -77,7 +77,7 @@ async function main() {
     const p = patient();
     const k = key();
     const at = ago(10);
-    const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "TB sputum", p_collected_at: at, p_lab_id: lab, p_idempotency_key: k })));
+    const rs = await Promise.all(Array.from({ length: N }, () => rpc("nurse", "register_specimen", { p_patient_code: p, p_test_type: "TB sputum test", p_collected_at: at, p_lab_id: lab, p_idempotency_key: k })));
     const ids = new Set(rs.filter((r) => !r.error).map((r) => r.data.specimen_id));
     const fresh = rs.filter((r) => !r.error && r.data.replay === false).length;
     const { count } = await clients.supervisor.from("specimens").select("id", { count: "exact", head: true }).eq("patient_code", p);

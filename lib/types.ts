@@ -64,9 +64,7 @@ export const TESTS = [
   "Widal test",
   "TB sputum test",
   "Haemoglobin",
-  "Blood glucose",
   "Dengue NS1",
-  "TB sputum",
 ] as const;
 
 export const EVENT_LABEL: Record<string, string> = {

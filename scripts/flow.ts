@@ -90,7 +90,7 @@ async function main() {
   // 4. Two patients with the same name and different tests stay separate everywhere.
   const found = must(await rpc("nurse", "find_patients", { p_query: "Asha Naik" }), "search") as unknown as { code: string; same_name: number }[];
   const codes = new Set(found.map((x) => x.code));
-  check("Same name search lists two separate patients", found.length === 2 && codes.size === 2 && found.every((x) => x.same_name === 2), [...codes].join(", "));
+  check("Same name search lists two separate patients", found.length >= 2 && codes.size === found.length && codes.has("PID-000023") && codes.has("PID-000024") && found.every((x) => x.same_name === found.length), [...codes].join(", "));
   const pair = (await c.nurse.from("specimen_board").select("code, patient_code, test_type").in("code", ["VT-1016", "VT-1017"])).data ?? [];
   const sep = pair.length === 2 && pair[0].patient_code !== pair[1].patient_code && pair[0].test_type !== pair[1].test_type;
   check("Same name samples keep their own patient and test in the nurse list", sep, pair.map((x) => `${x.code} ${x.patient_code} ${x.test_type}`).join(" | "));

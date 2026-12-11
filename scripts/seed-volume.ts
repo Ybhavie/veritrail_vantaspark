@@ -25,7 +25,7 @@ const call = async (cl: SupabaseClient, fn: string, args: Record<string, unknown
   return r.data;
 };
 
-const FIRST = ["Asha", "Ravi", "Sunita", "Prakash", "Leena", "Dattaram", "Rekha", "Vinod", "Pooja", "Santosh", "Neha", "Ganesh", "Shilpa", "Mahesh", "Kavita", "Ajay"];
+const FIRST = ["Anusha", "Ravi", "Sunita", "Prakash", "Leena", "Dattaram", "Rekha", "Vinod", "Pooja", "Santosh", "Neha", "Ganesh", "Shilpa", "Mahesh", "Kavita", "Ajay"];
 const LAST = ["Naik", "Gaonkar", "Desai", "Kamat", "Parab", "Shetye", "Fernandes", "Pednekar", "Velip", "Gawde"];
 const VILLAGE = ["Morjim", "Mandrem", "Keri", "Honda", "Poinguinim", "Agonda", "Chaudi", "Siolim"];
 

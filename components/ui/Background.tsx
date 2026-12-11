@@ -6,7 +6,7 @@ export default function Background() {
   const path = usePathname();
   const calm = path !== "/" && path !== "/login";
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+    <div aria-hidden className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <div
         className="blob drift-a"
         style={{ width: "46vw", height: "46vw", left: "-12vw", top: "-14vw", background: "#a9186d", opacity: calm ? 0.28 : 0.55 }}

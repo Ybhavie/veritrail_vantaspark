@@ -9,6 +9,11 @@ import { clock, EVENT_LABEL, type EventRow, type SpecimenRow } from "@/lib/types
 
 type Board = Pick<SpecimenRow, "id" | "code" | "version" | "patient_code" | "stage" | "status_label" | "courier_id" | "origin_name" | "lab_name" | "collected_at" | "link_kind">;
 type Event = Pick<EventRow, "id" | "specimen_id" | "event_type" | "actor_id" | "actor_role" | "server_time">;
+type Timed = {
+  id: string; collected_at: string;
+  custody_events: { event_type: string; device_time: string; event_state: { state: string } | { state: string }[] | null }[];
+  handoffs: { leg: string; confirmed: boolean }[];
+};
 type Person = { id: string; full_name: string };
 
 const OUTBOX_LIMIT = 200;
@@ -25,22 +30,68 @@ const ALERTS: { label: string; kinds: string[]; filter: string }[] = [
 ];
 const NAMED = new Set(ALERTS.flatMap((a) => a.kinds));
 
+type Avg = { n: number; min: number; left: number };
+type Split = { name: string; min: number }[];
+
+// Average minutes between steps. A step counts only when it was applied and, for a handoff, both sides confirmed it.
+function averages(timed: Timed[], rows: Board[], couriers: { id: string; name: string }[]) {
+  const board = new Map(rows.map((r) => [r.id, r]));
+  const courierName = new Map(couriers.map((c) => [c.id, c.name]));
+  const sums = [0, 1, 2, 3].map(() => ({ n: 0, total: 0, left: 0 }));
+  const labs = new Map<string, number[]>(), riders = new Map<string, number[]>();
+  for (const t of timed) {
+    const at = (type: string, leg?: string) => {
+      const list = t.custody_events.filter((e) => e.event_type === type).map((e) => ({
+        ms: new Date(e.device_time).getTime(), state: (Array.isArray(e.event_state) ? e.event_state[0] : e.event_state)?.state,
+      }));
+      const e = list.find((x) => x.state === "applied") ?? list.find((x) => x.state === "disputed");
+      if (!e) return null;
+      return { ms: e.ms, sure: e.state === "applied" && (!leg || t.handoffs.some((h) => h.leg === leg && h.confirmed)) };
+    };
+    const sent = at("dispatched", "centre_to_courier"), got = at("received", "courier_to_lab");
+    const result = at("result_recorded"), signed = at("report_authorised");
+    const pairs = [[sent, got], [got, result], [result, signed], [{ ms: new Date(t.collected_at).getTime(), sure: true }, signed]];
+    pairs.forEach(([a, b], i) => {
+      if (!a || !b) return;
+      const min = (b.ms - a.ms) / 60000;
+      if (min < 0) { sums[i].left += 1; return; }
+      if (!a.sure || !b.sure) return;
+      sums[i].n += 1;
+      sums[i].total += min;
+      if (i > 0) return;
+      const row = board.get(t.id);
+      if (!row) return;
+      labs.set(row.lab_name, [...(labs.get(row.lab_name) ?? []), min]);
+      const rider = row.courier_id && courierName.get(row.courier_id);
+      if (rider) riders.set(rider, [...(riders.get(rider) ?? []), min]);
+    });
+  }
+  const split = (m: Map<string, number[]>): Split =>
+    [...m].map(([name, v]) => ({ name, min: v.reduce((a, b) => a + b, 0) / v.length })).sort((a, b) => b.min - a.min);
+  return { steps: sums.map((x): Avg => ({ n: x.n, min: x.n ? x.total / x.n : 0, left: x.left })), labs: split(labs), riders: split(riders) };
+}
+
 async function load() {
   const sb = supabaseBrowser();
-  const [rows, alerts, conflicts, recollections, trips, bundles, outbox, events] = await Promise.all([
+  const [rows, alerts, conflicts, recollections, trips, bundles, outbox, events, timed, blocked, couriers] = await Promise.all([
     must<Board[]>(sb.from("specimen_board").select("id, code, version, patient_code, stage, status_label, courier_id, origin_name, lab_name, collected_at, link_kind")),
-    must<{ kind: string }[]>(sb.from("exceptions").select("kind").eq("status", "open")),
+    must<{ kind: string; specimen_id: string | null }[]>(sb.from("exceptions").select("kind, specimen_id").eq("status", "open")),
     must<{ id: string }[]>(sb.from("conflicts").select("id").eq("status", "open")),
     must<{ id: string }[]>(sb.from("recollections").select("id").eq("status", "open")),
     must<{ courier_id: string | null }[]>(sb.from("trips").select("courier_id").eq("status", "active")),
     must<{ status: string }[]>(sb.rpc("my_bundles")),
     must<unknown[]>(sb.rpc("list_outbox", { p_limit: OUTBOX_LIMIT })),
     must<Event[]>(sb.from("custody_events").select("id, specimen_id, event_type, actor_id, actor_role, server_time").order("server_time", { ascending: false }).limit(8)),
+    // One request brings every sample with its own events and handoffs.
+    must<Timed[]>(sb.from("specimens").select("id, collected_at, custody_events(event_type, device_time, event_state(state)), handoffs(leg, confirmed)")
+      .in("custody_events.event_type", ["dispatched", "received", "result_recorded", "report_authorised"]) as unknown as PromiseLike<{ data: Timed[] | null; error: { message: string } | null }>),
+    must<{ specimen_id: string }[]>(sb.from("reports").select("specimen_id").eq("status", "blocked")),
+    must<{ id: string; name: string }[]>(sb.rpc("list_couriers")),
   ]);
   const ids = [...new Set(events.map((e) => e.actor_id).filter(Boolean))] as string[];
   const people = ids.length ? await must<Person[]>(sb.from("profiles").select("id, full_name").in("id", ids)) : [];
   return {
-    rows, alerts, conflicts: conflicts.length, recollections: recollections.length, trips, bundles, messages: outbox.length, events,
+    rows, alerts, conflicts: conflicts.length, recollections: recollections.length, trips, bundles, messages: outbox.length, events, blocked: blocked.length, times: averages(timed, rows, couriers),
     names: Object.fromEntries(people.map((p) => [p.id, p.full_name])) as Record<string, string>, at: Date.now(),
   };
 }
@@ -172,6 +223,48 @@ function Stats({ items }: { items: [string, number, string?][] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+const hm = (min: number) => {
+  if (min > 0 && min < 1) return "under 1 min";
+  const m = Math.round(min);
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+
+function Dur({ min }: { min: number }) {
+  const [v] = useTween([min], useContext(DrawAt));
+  return <span className="whitespace-nowrap tabular-nums">{hm(v)}</span>;
+}
+
+function Average({ label, a }: { label: string; a: Avg }) {
+  return (
+    <div>
+      <dt className="text-sm text-soft">{label}</dt>
+      <dd>
+        <span className="block font-display text-2xl font-bold">{a.n ? <Dur min={a.min} /> : "No data yet"}</span>
+        <span className="block text-xs text-soft">from confirmed events{a.n ? `, ${a.n} sample${a.n === 1 ? "" : "s"}` : ""}</span>
+        {a.left ? <span className="block text-xs text-amber">{a.left} sample{a.left === 1 ? "" : "s"} left out, clocks disagree</span> : null}
+      </dd>
+    </div>
+  );
+}
+
+function SplitBars({ title, rows, max }: { title: string; rows: Split; max: number }) {
+  return (
+    <div className="mt-3">
+      <h3 className="text-sm text-soft">{title}</h3>
+      {rows.length ? (
+        <ul className="mt-2 space-y-2">
+          {rows.map((x, i) => (
+            <li key={x.name} className="text-sm">
+              <span className="mb-1 flex justify-between gap-2"><span className="min-w-0">{x.name}</span><Dur min={x.min} /></span>
+              <Bar i={i} value={x.min} max={max} color="bg-iris" />
+            </li>
+          ))}
+        </ul>
+      ) : <p className="mt-1 text-sm">No data yet</p>}
+    </div>
   );
 }
 
@@ -330,6 +423,20 @@ export default function Summary() {
   const broken = chain.checked - chain.intact;
   // Rounded down, so one broken chain can never read as 100 percent.
   const health = chain.checked ? Math.floor((chain.intact / chain.checked) * 100) : 0;
+  const { times } = data;
+  const longest = Math.max(0, ...times.labs.map((x) => x.min), ...times.riders.map((x) => x.min));
+  const flagged = (kind: string) => new Set(data.alerts.filter((a) => a.kind === kind).map((a) => a.specimen_id)).size;
+  const rejected = count((r) => r.stage === "rejected");
+  const keyNumbers = [
+    { title: "In transit now", n: moving.length },
+    { title: "Late samples", n: flagged("late_sample"), note: "open alerts" },
+    { title: "Warm box alerts", n: data.alerts.filter((a) => a.kind === "temperature").length, note: "open alerts" },
+    { title: "Rejected", n: rejected, note: `${total ? ((rejected / total) * 100).toFixed(1) : 0}% of samples` },
+    { title: "Open conflicts", n: data.conflicts },
+    { title: "Reports authorised", n: count((r) => r.stage === "authorised"), note: `${data.blocked} blocked by the gate` },
+  ];
+  const DONE = ["authorised", "rejected", "reassigned", "duplicate"];
+  const slowest = rows.filter((r) => !DONE.includes(r.stage)).sort((a, b) => a.collected_at.localeCompare(b.collected_at)).slice(0, 3);
   const codes = Object.fromEntries(rows.map((r) => [r.id, r.code]));
 
   return (
@@ -350,6 +457,17 @@ export default function Summary() {
         <div className="mt-6"><Empty title="No samples yet">The summary fills in when a centre registers its first sample.</Empty></div>
       ) : (
         <ul key={run} className="mt-6 grid gap-4 pb-20 md:grid-cols-2 lg:grid-cols-12">
+          <li className="min-w-0 md:col-span-2 lg:col-span-12">
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+              {keyNumbers.map((k, i) => (
+                <Tile key={k.title} i={i} title={k.title} span="">
+                  <p className="mt-1 font-display text-3xl font-bold"><Num value={k.n} /></p>
+                  {k.note ? <p className="text-sm text-soft">{k.note}</p> : null}
+                </Tile>
+              ))}
+            </ul>
+          </li>
+
           <Tile i={0} title="Total samples" span="lg:col-span-4 lg:row-span-2">
             <div className="mt-4">
               <Ring label={split.map((s) => `${s.label} ${s.n}`).join(", ")} parts={split.map((s) => ({ pct: (s.n / total) * 100, color: s.color }))} value={total}>
@@ -414,6 +532,37 @@ export default function Summary() {
               ["Active bundles", data.bundles.filter((b) => b.status !== "checked").length], ["Couriers on the road", couriers],
               ["Samples in transit", moving.length],
             ]} />
+          </Tile>
+
+          <Tile i={5} title="Average times" span="lg:col-span-5">
+            <dl className="mt-3 grid gap-4 sm:grid-cols-2">
+              <Average label="Dispatch to lab receipt" a={times.steps[0]} />
+              <Average label="Lab receipt to result" a={times.steps[1]} />
+              <Average label="Result to authorised report" a={times.steps[2]} />
+              <Average label="Collection to authorised report" a={times.steps[3]} />
+            </dl>
+          </Tile>
+
+          <Tile i={6} title="Dispatch to lab receipt, average" span="lg:col-span-4">
+            <p className="text-xs text-soft">from confirmed events</p>
+            <SplitBars title="By lab" rows={times.labs} max={longest} />
+            <SplitBars title="By courier" rows={times.riders} max={longest} />
+          </Tile>
+
+          <Tile i={7} title="Slowest samples right now" span="lg:col-span-3">
+            <p className="text-xs text-soft">Still open, time since collection</p>
+            {slowest.length === 0 ? <p className="mt-2">No data yet</p> : (
+              <ul className="mt-2">
+                {slowest.map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/specimens/${r.id}`} className="flex min-h-11 flex-col justify-center rounded-xl px-2 py-1 text-sm hover:bg-white/10">
+                      <span className="flex justify-between gap-2 font-semibold"><span>{r.code}</span><Dur min={Math.max(0, (data.at - new Date(r.collected_at).getTime()) / 60000)} /></span>
+                      <span className="text-soft">{r.origin_name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Tile>
 
           <Tile i={7} title="Samples by collection time" span="md:col-span-2 lg:col-span-12">

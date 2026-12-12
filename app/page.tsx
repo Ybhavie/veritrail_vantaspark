@@ -2,6 +2,7 @@ import Navbar from "@/components/ui/Navbar";
 import Footer from "@/components/ui/Footer";
 import { ButtonLink } from "@/components/ui/Button";
 import { LabelPill, StatusPill } from "@/components/ui/Pill";
+import LandingSections from "./LandingSections";
 
 const links = [
   { href: "#problem", label: "Problem" },
@@ -64,6 +65,8 @@ export default function Landing() {
           </div>
           <HeroStack />
         </section>
+
+        <LandingSections />
 
         {/* Problem */}
         <section id="problem" className="mx-auto w-full max-w-6xl scroll-mt-24 px-5 py-16">

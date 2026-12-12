@@ -442,3 +442,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tile-in, .bar-grow, .column-box, .column-grow, .line-draw, .area-in, .dot-pop, .summary-glow span { animation: none !important; transition: none !important; }
 }
+
+/* Landing sections fade up when they scroll into view. */
+.reveal { transition: opacity 0.45s ease-out, transform 0.45s ease-out; }
+.reveal-wait { opacity: 0; transform: translateY(16px); }
+.reveal-card { transition: opacity 0.14s ease-out, transform 0.14s ease-out; }
+.cards-wait .reveal-card { opacity: 0; transform: translateY(10px); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-card { transition: none !important; }
+  .reveal-wait, .cards-wait .reveal-card { opacity: 1; transform: none; }
+}

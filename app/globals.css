@@ -421,3 +421,20 @@ body {
 .dot-blink { animation: dot-blink 1s ease-in-out infinite; }
 @keyframes dot-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dot-blink { animation: none !important; } }
+
+/* Summary page: rings and bars draw in, with a slow glow behind the grid. */
+.ring-draw { animation: ring-draw 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards; transition: stroke-dasharray 0.5s ease-out, stroke-dashoffset 0.5s ease-out; }
+@keyframes ring-draw { from { stroke-dasharray: 0 100; } }
+.bar-grow { transform-origin: left; animation: bar-grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s backwards; transition: width 0.5s ease-out; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.column-grow { transform-origin: bottom; animation: column-grow 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+@keyframes column-grow { from { transform: scaleY(0); } }
+.line-draw { animation: line-draw 1.2s ease-out 0.7s backwards; }
+@keyframes line-draw { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+.summary-glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.summary-glow span { position: absolute; width: 32rem; height: 32rem; border-radius: 9999px; filter: blur(90px); opacity: 0.22; }
+.summary-glow span:first-child { left: 5%; top: 5%; background: #ed249d; animation: blob-drift 30s ease-in-out infinite; }
+.summary-glow span:last-child { right: 5%; bottom: 5%; background: #9039e5; animation: blob-drift 36s ease-in-out infinite reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .ring-draw, .bar-grow, .column-grow, .line-draw, .summary-glow span { animation: none !important; transition: none !important; }
+}

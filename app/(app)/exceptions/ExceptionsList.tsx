@@ -58,6 +58,11 @@ export default function ExceptionsList() {
   const [type, setType] = useState("All");
   const [show, setShow] = useState<"open" | "resolved">("open");
   const [, tick] = useState(0);
+  // A link can open the list on one type, for example /exceptions?type=Delay.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("type");
+    if (t && TYPES.includes(t)) setType(t);
+  }, []);
   useEffect(() => {
     const t = setInterval(() => tick((n) => n + 1), 60_000);
     return () => clearInterval(t);

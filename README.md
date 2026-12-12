@@ -8,6 +8,10 @@ VeriTrail follows every diagnostic specimen from a village health centre to a la
 
 Built by Team Vantaspark for Theme 4: Public Health Systems and Diagnostic Assurance.
 
+## Live demo
+
+[Open VeriTrail](https://vantaspark.vercel.app/)
+
 ## Team Vantaspark
 
 - Vaibhavi R Sawant: developer and presenter

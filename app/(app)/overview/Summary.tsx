@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
-import CountUp from "@/components/ui/CountUp";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Empty, ErrorState, Loading } from "@/components/ui/States";
 import { must, useLive } from "@/lib/live";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -87,41 +86,78 @@ function Updated({ at }: { at: number }) {
   return <p className="text-sm text-soft tabular-nums">{s < 5 ? "Updated just now" : s < 60 ? `Updated ${s} s ago` : `Updated ${Math.floor(s / 60)} min ago`}</p>;
 }
 
+const TILE_STEP = 60;
+// When the chart inside a tile starts to draw, in ms after the page opens.
+const DrawAt = createContext(0);
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Moves numbers to their targets. The first run starts at zero, later runs start at the value on screen.
+function useTween(target: number[], delay: number, fromZero = true, ms = 900) {
+  const [shown, setShown] = useState(() => (fromZero && !still() ? target.map(() => 0) : target));
+  const current = useRef(shown);
+  const born = useRef<number | null>(null);
+  const key = target.join(",");
+  useEffect(() => {
+    const to = key.split(",").map(Number);
+    const put = (v: number[]) => { current.current = v; setShown(v); };
+    const from = current.current;
+    const now = performance.now();
+    born.current ??= now;
+    if (still() || from.length !== to.length) { put(to); return; }
+    if (from.every((v, i) => v === to[i])) return;
+    const start = Math.max(now, born.current + delay);
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - start) / ms));
+      const e = 1 - Math.pow(1 - k, 3);
+      put(k === 1 ? to : to.map((v, i) => from[i] + (v - from[i]) * e));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [key, delay, ms]);
+  return shown.length === target.length ? shown : target;
+}
+
+function Num({ value }: { value: number }) {
+  const [v] = useTween([value], useContext(DrawAt));
+  return <span className="tabular-nums">{Math.round(v)}</span>;
+}
+
 function Tile({ i, title, span, problem, children }: { i: number; title: string; span: string; problem?: boolean; children: ReactNode }) {
   return (
-    <li className={`card-in min-w-0 ${span}`} style={{ animationDelay: `${i * 80}ms` }}>
+    <li className={`tile-in min-w-0 ${span}`} style={{ animationDelay: `${i * TILE_STEP}ms` }}>
       <section aria-label={title} className={`glass h-full rounded-3xl p-5 transition-transform duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${problem ? "chip-pulse" : ""}`}>
-        <h2 className="font-display text-base font-semibold">{title}</h2>
-        {children}
+        <h2 className="font-display text-[1rem] font-semibold text-white">{title}</h2>
+        <DrawAt.Provider value={i * TILE_STEP + 150}>{children}</DrawAt.Provider>
       </section>
     </li>
   );
 }
 
-function Ring({ parts, label, children }: { parts: { pct: number; color: string }[]; label: string; children: ReactNode }) {
-  let start = 0;
+// The sweep and the centre number share one clock, so they move in step.
+function Ring({ parts, value, label, children }: { parts: { pct: number; color: string }[]; value: number; label: string; children: (n: number) => ReactNode }) {
+  const v = useTween([...parts.map((p) => p.pct), value], useContext(DrawAt));
+  const arcs = parts.map((p, i) => ({ key: i, color: p.color, pct: v[i], start: v.slice(0, i).reduce((a, b) => a + b, 0) }));
   return (
     <div className="relative mx-auto aspect-square w-full max-w-44">
       <svg viewBox="0 0 120 120" role="img" aria-label={label} className="h-full w-full -rotate-90">
         <circle cx="60" cy="60" r="50" fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="12" />
-        {parts.map((p) => {
-          const offset = -start;
-          start += p.pct;
-          return p.pct > 0 ? (
-            <circle key={p.color} className="ring-draw" cx="60" cy="60" r="50" fill="none" stroke={p.color} strokeWidth="12" pathLength={100}
-              strokeDasharray={`${p.pct} 100`} strokeDashoffset={offset} />
-          ) : null;
-        })}
+        {arcs.map((a) => a.pct > 0 ? (
+          <circle key={a.key} cx="60" cy="60" r="50" fill="none" stroke={a.color} strokeWidth="12" pathLength={100}
+            strokeDasharray={`${a.pct} 100`} strokeDashoffset={-a.start} />
+        ) : null)}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children(v[parts.length])}</div>
     </div>
   );
 }
 
-function Bar({ value, max, color }: { value: number; max: number; color: string }) {
+function Bar({ value, max, color, i }: { value: number; max: number; color: string; i: number }) {
+  const at = useContext(DrawAt);
   return (
     <span className="block h-2 w-full overflow-hidden rounded-full bg-white/10">
-      <span className={`bar-grow block h-full rounded-full ${color}`} style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+      <span className={`bar-grow block h-full rounded-full ${color}`} style={{ width: `${max ? (value / max) * 100 : 0}%`, animationDelay: `${at + i * 60}ms` }} />
     </span>
   );
 }
@@ -132,7 +168,7 @@ function Stats({ items }: { items: [string, number, string?][] }) {
       {items.map(([k, v, suffix]) => (
         <div key={k} className="flex flex-col-reverse justify-end">
           <dt className="text-sm text-soft">{k}</dt>
-          <dd className="font-display text-3xl font-bold"><CountUp value={v} ms={1400} />{suffix}</dd>
+          <dd className="font-display text-3xl font-bold"><Num value={v} />{suffix}</dd>
         </div>
       ))}
     </dl>
@@ -148,10 +184,10 @@ function Places({ title, names }: { title: string; names: string[] }) {
     <div className="min-w-0">
       <h3 className="text-sm text-soft">{title}</h3>
       <ol className="mt-2 space-y-2">
-        {top.map(([n, c]) => (
+        {top.map(([n, c], i) => (
           <li key={n} className="text-sm">
-            <span className="mb-1 flex justify-between gap-2"><span className="min-w-0">{n}</span><span className="tabular-nums">{c}</span></span>
-            <Bar value={c} max={top[0][1]} color="bg-iris" />
+            <span className="mb-1 flex justify-between gap-2"><span className="min-w-0">{n}</span><Num value={c} /></span>
+            <Bar i={i} value={c} max={top[0][1]} color="bg-iris" />
           </li>
         ))}
       </ol>
@@ -189,37 +225,63 @@ function buckets(rows: Board[]) {
   return out;
 }
 
+const CHART_H = 176;
+const LINE_MS = 750;
+
 // Bars: samples collected in each period. Line: how many of those same samples are Verified now. Both use one scale.
 function Trend({ rows }: { rows: Board[] }) {
+  const at = useContext(DrawAt);
+  const lineAt = at + 200;
+  const box = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (!box.current) return;
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
   const b = buckets(rows);
-  const max = Math.max(...b.map((x) => x.n));
-  const x = (i: number) => ((i + 0.5) / b.length) * 100;
-  const y = (n: number) => 100 - (n / max) * 100;
+  const max = Math.max(...b.map((v) => v.n));
+  // The line draws itself on opening, so its points start in place and only move when the data changes.
+  const ys = useTween(b.map((v) => CHART_H * (1 - v.ok / max)), 0, false);
+  const pts = ys.map((y, i) => ({ x: ((i + 0.5) / b.length) * w, y }));
+  const line = pts.map((p) => `${p.x},${p.y}`).join(" ");
+  // Each dot waits until the line has reached it. Fixed on first draw, so live data never replays the dots.
+  const pass = useRef<number[] | null>(null);
+  if (w && !pass.current) {
+    let run = 0;
+    const len = pts.map((p, i) => (i ? (run += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)) : 0));
+    pass.current = len.map((l) => (run ? l / run : 0));
+  }
   return (
     <div>
       <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-sm text-soft">
         <span className="inline-flex items-center gap-2"><span aria-hidden className="h-3 w-3 rounded-sm bg-iris" />Collected</span>
         <span className="inline-flex items-center gap-2"><span aria-hidden className="h-0.5 w-4 bg-mint" />Verified now</span>
       </p>
-      <div aria-hidden className="relative mt-8 h-44 border-b border-white/20">
+      <div ref={box} aria-hidden className="relative mt-8 border-b border-white/20" style={{ height: CHART_H + 1 }}>
         <div className="absolute inset-0 flex">
           {b.map((v, i) => (
             <div key={i} className="flex h-full flex-1 items-end justify-center px-[12%] sm:px-2">
-              <div className="relative w-full max-w-14" style={{ height: `${(v.n / max) * 100}%` }}>
-                {v.n ? <span className="absolute inset-x-0 -top-6 text-center text-sm font-semibold tabular-nums">{v.n}</span> : null}
-                <span className="column-grow block h-full rounded-t bg-iris" style={{ animationDelay: `${300 + i * 50}ms` }} />
+              <div className="column-box relative w-full max-w-14" style={{ height: `${(v.n / max) * 100}%` }}>
+                {v.n ? <span className="area-in absolute inset-x-0 -top-6 text-center text-sm font-semibold" style={{ animationDelay: `${at + i * 60 + 300}ms` }}><Num value={v.n} /></span> : null}
+                <span className="column-grow block h-full rounded-t bg-iris" style={{ animationDelay: `${at + i * 60}ms` }} />
               </div>
             </div>
           ))}
         </div>
-        <div className="line-draw absolute inset-0">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-            <polyline points={b.map((v, i) => `${x(i)},${y(v.ok)}`).join(" ")} fill="none" stroke="var(--color-mint)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        {w ? (
+          <svg viewBox={`0 0 ${w} ${CHART_H}`} width={w} height={CHART_H} className="absolute left-0 top-0 overflow-visible">
+            <polygon className="area-in" style={{ animationDelay: `${lineAt + LINE_MS}ms` }} fill="var(--color-mint)" fillOpacity="0.14"
+              points={`${pts[0].x},${CHART_H} ${line} ${pts[pts.length - 1].x},${CHART_H}`} />
+            <polyline className="line-draw" style={{ animationDelay: `${lineAt}ms`, animationDuration: `${LINE_MS}ms` }} points={line} pathLength={1}
+              fill="none" stroke="var(--color-mint)" strokeWidth="2.5" strokeLinejoin="round" />
+            {pts.map((p, i) => (
+              <circle key={i} className="dot-pop" style={{ animationDelay: `${lineAt + (pass.current?.[i] ?? 1) * LINE_MS}ms` }} cx={p.x} cy={p.y} r="5"
+                fill="var(--color-mint)" stroke="var(--color-base)" strokeWidth="2" />
+            ))}
           </svg>
-          {b.map((v, i) => (
-            <span key={i} className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-base bg-mint" style={{ left: `${x(i)}%`, top: `${y(v.ok)}%` }} />
-          ))}
-        </div>
+        ) : null}
       </div>
       <div aria-hidden className="mt-2 flex text-center text-xs text-soft">
         {b.map((v, i) => (
@@ -239,6 +301,8 @@ function Trend({ rows }: { rows: Board[] }) {
 export default function Summary() {
   const { data, error, loading, reload } = useLive(load, ["specimens", "custody_events", "exceptions", "conflicts", "recollections", "trips"]);
   const chain = useChainHealth(data?.rows);
+  // A new number remounts the grid, which draws everything again from the start.
+  const [run, setRun] = useState(0);
   // Bundles and messages have no live feed, so the page also refreshes on a timer.
   useEffect(() => {
     const t = setInterval(() => { if (!document.hidden) void reload(); }, 15_000);
@@ -276,18 +340,20 @@ export default function Summary() {
           <p className="label-mono text-pink">Supervisor</p>
           <h1 className="mt-2 font-display text-3xl font-bold">Summary</h1>
         </div>
-        <Updated at={data.at} />
+        <div className="flex items-center gap-3">
+          <Updated at={data.at} />
+          <button type="button" onClick={() => setRun((n) => n + 1)} className="min-h-11 rounded-full border border-white/15 px-4 text-sm hover:bg-white/10 motion-reduce:hidden">Replay</button>
+        </div>
       </header>
       {error ? <p role="alert" className="mt-3 text-sm text-amber">The last refresh failed. These are the numbers from the refresh before it.</p> : null}
       {total === 0 ? (
         <div className="mt-6"><Empty title="No samples yet">The summary fills in when a centre registers its first sample.</Empty></div>
       ) : (
-        <ul className="mt-6 grid gap-4 pb-20 md:grid-cols-2 lg:grid-cols-12">
+        <ul key={run} className="mt-6 grid gap-4 pb-20 md:grid-cols-2 lg:grid-cols-12">
           <Tile i={0} title="Total samples" span="lg:col-span-4 lg:row-span-2">
             <div className="mt-4">
-              <Ring label={split.map((s) => `${s.label} ${s.n}`).join(", ")} parts={split.map((s) => ({ pct: (s.n / total) * 100, color: s.color }))}>
-                <span className="font-display text-5xl font-bold"><CountUp value={total} ms={1400} /></span>
-                <span className="text-sm text-soft">samples</span>
+              <Ring label={split.map((s) => `${s.label} ${s.n}`).join(", ")} parts={split.map((s) => ({ pct: (s.n / total) * 100, color: s.color }))} value={total}>
+                {(n) => <><span className="font-display text-5xl font-bold tabular-nums">{Math.round(n)}</span><span className="text-sm text-soft">samples</span></>}
               </Ring>
             </div>
             <ul className="mt-5 space-y-2">
@@ -295,19 +361,19 @@ export default function Summary() {
                 <li key={s.label} className="flex items-center gap-2">
                   <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: s.color }} />
                   <span className="flex-1">{s.label}</span>
-                  <span className="font-semibold"><CountUp value={s.n} ms={1400} /></span>
+                  <span className="font-semibold"><Num value={s.n} /></span>
                 </li>
               ))}
             </ul>
           </Tile>
 
           <Tile i={1} title="Open alerts by type" span="lg:col-span-5 lg:row-span-2" problem={data.alerts.length > 0}>
-            <p className="mt-1 text-sm text-soft">{data.alerts.length} open</p>
+            <p className="mt-1 text-sm text-soft"><Num value={data.alerts.length} /> open</p>
             <ul className="mt-2">
-              {bars.map((b) => (
+              {bars.map((b, i) => (
                 <li key={b.label}>
                   <Link href={b.href} className="grid min-h-11 grid-cols-[6.5rem_1fr_2.5rem] items-center gap-3 rounded-xl px-2 text-sm hover:bg-white/10">
-                    <span>{b.label}</span><Bar value={b.n} max={most} color="bg-rose" /><span className="text-right font-semibold tabular-nums">{b.n}</span>
+                    <span>{b.label}</span><Bar i={i} value={b.n} max={most} color="bg-rose" /><span className="text-right font-semibold"><Num value={b.n} /></span>
                   </Link>
                 </li>
               ))}
@@ -315,14 +381,14 @@ export default function Summary() {
           </Tile>
 
           <Tile i={2} title="Open conflicts" span="lg:col-span-3" problem={data.conflicts > 0}>
-            <p className={`mt-2 font-display text-6xl font-bold ${data.conflicts ? "text-rose" : "text-mint"}`}><CountUp value={data.conflicts} ms={1400} /></p>
+            <p className={`mt-2 font-display text-6xl font-bold ${data.conflicts ? "text-rose" : "text-mint"}`}><Num value={data.conflicts} /></p>
             <Link href="/conflicts" className={linkClass}>Open conflicts list</Link>
           </Tile>
 
           <Tile i={3} title="Chain health" span="lg:col-span-3" problem={broken > 0}>
             <div className="mx-auto mt-3 max-w-32">
-              <Ring label={chain.checked ? `${health} percent of checked chains verify` : "Checking chains"} parts={[{ pct: health, color: broken ? "var(--color-rose)" : "var(--color-mint)" }]}>
-                <span className="font-display text-2xl font-bold">{chain.checked ? `${health}%` : "..."}</span>
+              <Ring label={chain.checked ? `${health} percent of checked chains verify` : "Checking chains"} parts={[{ pct: health, color: broken ? "var(--color-rose)" : "var(--color-mint)" }]} value={health}>
+                {(n) => <span className="font-display text-2xl font-bold tabular-nums">{chain.checked ? `${Math.floor(n)}%` : "..."}</span>}
               </Ring>
             </div>
             <p className="mt-2 text-center text-sm">Tamper evident</p>
@@ -380,7 +446,7 @@ export default function Summary() {
           </Tile>
 
           <Tile i={10} title="Patients" span="lg:col-span-3">
-            <p className="mt-2 font-display text-5xl font-bold"><CountUp value={new Set(rows.map((r) => r.patient_code)).size} ms={1400} /></p>
+            <p className="mt-2 font-display text-5xl font-bold"><Num value={new Set(rows.map((r) => r.patient_code)).size} /></p>
             <p className="text-sm text-soft">patients with a sample on this board</p>
             <p className="mt-3 text-sm">Opening a patient's records across centres needs their consent.</p>
           </Tile>
